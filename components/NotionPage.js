@@ -1,3 +1,4 @@
+import NotionEmbed from '@/components/NotionEmbed'
 import { siteConfig } from '@/lib/config'
 import { compressImage, mapImgUrl } from '@/lib/db/notion/mapImage'
 import { isBrowser, loadExternalResource } from '@/lib/utils'
@@ -134,6 +135,8 @@ const NotionPage = ({ post, className }) => {
         components={{
           Code,
           Collection,
+          // 直接引入不延後載入，分頁裡的表格才趕得上 wrapTablesForMobile
+          Embed: NotionEmbed,
           Equation,
           Modal,
           Pdf,
