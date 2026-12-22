@@ -9,6 +9,7 @@ jest.mock('@/lib/db/notion/getNotionAPI', () => ({
   default: {
     getPage: jest.fn(),
     getBlocks: jest.fn(),
+    getSignedFileUrls: jest.fn(),
     __call: jest.fn()
   }
 }))
@@ -186,6 +187,123 @@ describe('formatNotionBlock URL sanitization', () => {
 
     expect(result.fileBlock.value.properties.source[0][0]).toBe(
       'https://notion.so/signed/attachment%3Atest-id%3Aimage.png?table=block&id=fileBlock'
+    )
+  })
+})
+
+describe('Notion HTML artifact blocks', () => {
+  const originalFetch = global.fetch
+  const source = 'attachment:file-1:widget.html'
+
+  // Notion 回傳的原始形狀多包一層 value
+  const createRecordMap = () => ({
+    block: {
+      html: {
+        value: {
+          value: {
+            id: 'html',
+            type: 'embed',
+            format: { embed_variant: 'html_artifact', block_height: 200 },
+            properties: { source: [[source]] }
+          },
+          role: 'reader'
+        }
+      },
+      plain: {
+        value: {
+          id: 'plain',
+          type: 'embed',
+          properties: { source: [['https://example.com/widget']] }
+        }
+      }
+    }
+  })
+
+  const loadHtmlBlock = async () => {
+    notionAPI.getPage.mockResolvedValue(createRecordMap())
+    const recordMap = await getPageWithRetry('page-1', 'unit-test')
+    return formatNotionBlock(recordMap.block).html.value
+  }
+
+  beforeEach(() => {
+    notionAPI.getSignedFileUrls.mockReset()
+    notionAPI.getSignedFileUrls.mockResolvedValue({
+      signedUrls: ['https://file.notion.com/signed']
+    })
+  })
+
+  afterEach(() => {
+    global.fetch = originalFetch
+  })
+
+  it('downloads the attachment and keeps it through formatting', async () => {
+    global.fetch = jest.fn(async () => ({ ok: true, text: async () => '<p>Hi</p>' }))
+
+    const block = await loadHtmlBlock()
+
+    expect(notionAPI.getSignedFileUrls).toHaveBeenCalledWith([
+      { permissionRecord: { table: 'block', id: 'html' }, url: source }
+    ])
+    expect(block.format.html_artifact_content).toBe('<p>Hi</p>')
+  })
+
+  it('skips attachments above the size limit', async () => {
+    global.fetch = jest.fn(async () => ({
+      ok: true,
+      text: async () => '中'.repeat(200 * 1024)
+    }))
+
+    const block = await loadHtmlBlock()
+
+    expect(block.format.html_artifact_content).toBeUndefined()
+  })
+
+  it('still returns the page when signing fails', async () => {
+    notionAPI.getSignedFileUrls.mockRejectedValue(new Error('403'))
+
+    const block = await loadHtmlBlock()
+
+    expect(block.id).toBe('html')
+    expect(block.format.html_artifact_content).toBeUndefined()
+  })
+})
+
+describe('formatNotionBlock for newer Notion data', () => {
+  it.each(['tab', 'tabs'])('maps %s containers to tabs embeds', type => {
+    const result = formatNotionBlock({
+      tabs: {
+        value: {
+          id: 'tabs',
+          type,
+          format: { block_color: 'gray_background' },
+          content: ['tab-a', 'tab-b']
+        }
+      }
+    })
+
+    expect(result.tabs.value.type).toBe('embed')
+    expect(result.tabs.value.content).toEqual(['tab-a', 'tab-b'])
+    expect(result.tabs.value.format).toEqual({
+      block_color: 'gray_background',
+      embed_variant: 'notion_tabs'
+    })
+  })
+
+  it('re-signs file blocks that carry an expiring file.notion.com URL', () => {
+    const result = formatNotionBlock({
+      file: {
+        value: {
+          id: 'file',
+          type: 'file',
+          properties: {
+            source: [['https://file.notion.com/f/f/space/att/a.pdf?signature=x']]
+          }
+        }
+      }
+    })
+
+    expect(result.file.value.properties.source[0][0]).toBe(
+      'https://notion.so/signed/attachment%3Aatt%3Aa.pdf?table=block&id=file'
     )
   })
 })

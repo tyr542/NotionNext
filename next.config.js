@@ -133,6 +133,7 @@ const nextConfig = {
       { protocol: 'https', hostname: 'www.notion.so' },
       { protocol: 'https', hostname: 'notion.so' },
       { protocol: 'https', hostname: 'img.notionusercontent.com' },
+      { protocol: 'https', hostname: 'file.notion.com' },
       { protocol: 'https', hostname: 'file.notion.so' },
       { protocol: 'https', hostname: 'images.unsplash.com' }
     ],

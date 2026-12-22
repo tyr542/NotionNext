@@ -24,5 +24,8 @@ describe('image proxy helpers', () => {
   it('only proxies Notion hosts over https', () => {
     expect(shouldProxyImageUrl('http://www.notion.so/image/x.png')).toBe(false)
     expect(shouldProxyImageUrl('https://img.notionusercontent.com/s3/x.png')).toBe(true)
+    expect(shouldProxyImageUrl('https://file.notion.com/f/f/a/b/x.png')).toBe(true)
+    expect(shouldProxyImageUrl('https://file.notion.so/f/f/a/b/x.png')).toBe(true)
+    expect(shouldProxyImageUrl('https://file.notion.com.evil.test/x.png')).toBe(false)
   })
 })
