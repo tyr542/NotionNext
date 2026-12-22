@@ -133,28 +133,9 @@ const ExternalPlugin = props => {
   const UMAMI_HOST = siteConfig('UMAMI_HOST', null, NOTION_CONFIG)
   const UMAMI_ID = siteConfig('UMAMI_ID', null, NOTION_CONFIG)
 
-  // 自定义样式css和js引入
+  // 版面樣式第一次 render 就載。官方版把 custom.css 也延到閒置，但這裡的 custom.css 是整站版面，延後會先看到沒套樣式的畫面
   if (isBrowser) {
-    // 初始化AOS动画
-    // 静态导入本地自定义样式
     loadExternalResource('/css/custom.css', 'css')
-    loadExternalResource('/js/custom.js', 'js')
-
-    // 自动添加图片阴影
-    if (IMG_SHADOW) {
-      loadExternalResource('/css/img-shadow.css', 'css')
-    }
-
-    if (ANIMATE_CSS_URL) {
-      loadExternalResource(ANIMATE_CSS_URL, 'css')
-    }
-
-    // 导入外部自定义脚本
-    if (CUSTOM_EXTERNAL_JS && CUSTOM_EXTERNAL_JS.length > 0) {
-      for (const url of CUSTOM_EXTERNAL_JS) {
-        loadExternalResource(url, 'js')
-      }
-    }
 
     // 导入外部自定义样式
     if (CUSTOM_EXTERNAL_CSS && CUSTOM_EXTERNAL_CSS.length > 0) {
@@ -163,6 +144,42 @@ const ExternalPlugin = props => {
       }
     }
   }
+
+  // 不影響首屏版面的資源，等瀏覽器有空才載
+  useEffect(() => {
+    const loadDeferredResources = () => {
+      const safeLoad = (url, type) => {
+        loadExternalResource(url, type).catch(() => {})
+      }
+
+      safeLoad('/js/custom.js', 'js')
+
+      // 自动添加图片阴影
+      if (IMG_SHADOW) {
+        safeLoad('/css/img-shadow.css', 'css')
+      }
+
+      if (ANIMATE_CSS_URL) {
+        safeLoad(ANIMATE_CSS_URL, 'css')
+      }
+
+      // 导入外部自定义脚本
+      if (CUSTOM_EXTERNAL_JS && CUSTOM_EXTERNAL_JS.length > 0) {
+        for (const url of CUSTOM_EXTERNAL_JS) {
+          safeLoad(url, 'js')
+        }
+      }
+    }
+
+    if (window.requestIdleCallback) {
+      const id = window.requestIdleCallback(loadDeferredResources, {
+        timeout: 3000
+      })
+      return () => window.cancelIdleCallback(id)
+    }
+    const id = window.setTimeout(loadDeferredResources, 1000)
+    return () => window.clearTimeout(id)
+  }, [ANIMATE_CSS_URL, CUSTOM_EXTERNAL_JS, IMG_SHADOW])
 
   const router = useRouter()
   useEffect(() => {
@@ -180,13 +197,15 @@ const ExternalPlugin = props => {
   }, [router])
 
   useEffect(() => {
-    // 执行注入脚本
-    // eslint-disable-next-line no-eval
-    if (GLOBAL_JS && GLOBAL_JS.trim() !== '') {
-      // console.log('Inject JS:', GLOBAL_JS);
+    // 执行注入脚本：內容有變才跑一次，不再每次 render 都跑
+    if (!GLOBAL_JS || GLOBAL_JS.trim() === '') return
+    try {
+      // eslint-disable-next-line no-eval
+      eval(GLOBAL_JS)
+    } catch (error) {
+      console.error('Failed to execute GLOBAL_JS:', error)
     }
-    eval(GLOBAL_JS)
-  })
+  }, [GLOBAL_JS])
 
   if (DISABLE_PLUGIN) {
     return null

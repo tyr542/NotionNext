@@ -33,7 +33,6 @@ const BlogPostCard = ({ index, post, showSummary, siteInfo }) => {
         data-aos='fade-up'
         data-aos-easing='ease-in-out'
         data-aos-duration='500'
-        data-aos-once='false'
         data-aos-anchor-placement='top-bottom'
         id='blog-post-card'
         className={`group
