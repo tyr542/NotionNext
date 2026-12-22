@@ -43,6 +43,17 @@ describe('/api/image', () => {
     expect(res.headers['x-content-type-options']).toBe('nosniff')
   })
 
+  it('follows a redirect to the new Notion file host', async () => {
+    const target = 'https://file.notion.com/f/f/space/attachment/a.png?signature=x'
+    global.fetch = jest.fn()
+      .mockResolvedValueOnce(fakeResponse(302, { location: target }))
+      .mockResolvedValueOnce(fakeResponse(200, { 'content-type': 'image/png' }, 'png'))
+    const res = createRes()
+    await imageProxy({ query: { url: notionUrl } }, res)
+    expect(res.statusCode).toBe(200)
+    expect(global.fetch.mock.calls[1][0]).toBe(target)
+  })
+
   it('rejects images larger than the limit', async () => {
     global.fetch = jest.fn(async () =>
       fakeResponse(200, { 'content-type': 'image/png', 'content-length': String(20 * 1024 * 1024) })
