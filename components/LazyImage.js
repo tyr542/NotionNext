@@ -43,10 +43,10 @@ export default function LazyImage({
 } = {}) {
   const maxWidth = imageMaxWidth || siteConfig('IMAGE_COMPRESS_WIDTH')
   const defaultPlaceholderSrc = siteConfig('IMG_LAZY_LOAD_PLACEHOLDER')
-  // 有 sizes 時由 srcset 決定尺寸，src 固定用 maxWidth：伺服器與瀏覽器算出同一個網址，
+  // 有給 sizes 就把 src 固定在 maxWidth（不管有沒有 srcset）：伺服器與瀏覽器算出同一個網址，
   // 才不會先載一張大圖、又預載一張小圖
   const srcSet = sizes ? buildSrcSet(src, maxWidth) : undefined
-  const sizedSrc = srcSet
+  const sizedSrc = sizes
     ? setImageWidth(src, maxWidth)
     : resizeImageForViewport(src, maxWidth)
   // 所有 Notion 圖都走 /api/image proxy；非 Notion URL toImageProxyUrl 會原樣返回。
@@ -78,7 +78,6 @@ export default function LazyImage({
 
   const imgProps = {
     ref: imageRef,
-    src: finalSrc || defaultPlaceholderSrc,
     'data-src': src,
     alt: alt || 'Lazy loaded image',
     onLoad: handleImageLoaded,
@@ -99,6 +98,8 @@ export default function LazyImage({
   }
   if (id) imgProps.id = id
   if (title) imgProps.title = title
+  // src 一定要最後設：Safari 收到 src 就開始下載，srcset 晚到會再載一張
+  imgProps.src = finalSrc || defaultPlaceholderSrc
 
   return (
     <>
@@ -109,7 +110,8 @@ export default function LazyImage({
           <link
             rel='preload'
             as='image'
-            href={finalSrc}
+            // 有 srcset 就不給 href，看不懂 imagesrcset 的舊瀏覽器才不會多載一張
+            href={srcSet ? undefined : finalSrc}
             imageSrcSet={srcSet}
             imageSizes={srcSet ? sizes : undefined}
             fetchpriority='high'
@@ -169,9 +171,12 @@ const NOTION_WIDTH_STEPS = [
 const buildSrcSet = (src, maxWidth) => {
   // toImageProxyUrl 只改寫 Notion 圖；其他圖床的寬度級距不同，維持單一網址
   if (!src || toImageProxyUrl(src) === src) return undefined
-  const candidates = NOTION_WIDTH_STEPS.filter(([param]) => param <= maxWidth)
-  if (candidates.length < 2 || setImageWidth(src, 480) === src) return undefined
+  const candidates = NOTION_WIDTH_STEPS.filter(
+    ([param]) => param <= maxWidth
+  ).map(([param, actual]) => [setImageWidth(src, param), actual])
+  // 網址不能改寬度時每個候選都一樣，給 srcset 沒有意義
+  if (new Set(candidates.map(([url]) => url)).size < 2) return undefined
   return candidates
-    .map(([param, actual]) => `${toImageProxyUrl(setImageWidth(src, param))} ${actual}w`)
+    .map(([url, actual]) => `${toImageProxyUrl(url)} ${actual}w`)
     .join(', ')
 }

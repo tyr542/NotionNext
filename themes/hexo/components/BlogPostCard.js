@@ -86,7 +86,7 @@ const BlogPostCard = ({ index, post, showSummary, siteInfo }) => {
                   src={post?.pageCoverThumbnail}
                   imageMaxWidth={800}
                   // 電腦版卡片是直的，橫圖以高度填滿再裁切，實際用到的寬度約 850px
-                  sizes='(max-width: 767px) 100vw, 850px'
+                  sizes='(max-width: 719px) 100vw, 850px'
                   className='h-full w-full object-cover object-center group-hover:scale-105 duration-500 transition-transform'
                 />
             </SmartLink>

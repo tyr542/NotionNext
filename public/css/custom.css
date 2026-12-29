@@ -20,11 +20,11 @@
 
 /* 手機標題用系統內建字體，不下載 Noto Serif TC（約 1.3 MB）；斷點要跟 _document.js 的 media 一致 */
 @media (max-width: 767.98px) {
-    :root {
+    #theme-hexo {
         --font-serif: var(--font-sans);
     }
 
-    .font-serif {
+    #theme-hexo .font-serif {
         font-family: var(--font-sans) !important;
     }
 }

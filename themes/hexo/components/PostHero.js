@@ -139,7 +139,8 @@ const PostHero = ({ post, siteInfo }) => {
                 alt={post.title}
                 className='w-full h-auto object-cover object-center hover:scale-[1.01] transition-transform duration-700' 
                 priority={true}
-                sizes='(max-width: 767px) 340px, 800px'
+                // 直式手機寫死 340px：3 倍螢幕剛好選到 1024 的圖，再大就會抓 2048（多三倍流量）
+                sizes='(max-width: 440px) 340px, (max-width: 719px) calc(100vw - 40px), (max-width: 959px) calc(100vw - 104px), 800px'
               />
             </div>
         </div>
