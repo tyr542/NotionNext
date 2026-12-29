@@ -253,7 +253,9 @@ const generateStructuredData = (meta, siteInfo, url, image, author) => {
     siteConfig('CONTACT_TWITTER', ''),
     siteConfig('CONTACT_GITHUB', ''),
     siteConfig('CONTACT_LINKEDIN', ''),
-    siteConfig('CONTACT_INSTAGRAM', '')
+    siteConfig('CONTACT_INSTAGRAM', ''),
+    siteConfig('CONTACT_YOUTUBE', ''),
+    siteConfig('CONTACT_PORTALY', '')
   ].filter(link => link && link.length > 0)
 
   const authorSchema = {
