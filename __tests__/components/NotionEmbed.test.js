@@ -68,7 +68,7 @@ describe('NotionEmbed', () => {
     expect(frame.parentElement).toHaveStyle('height: 84px')
   })
 
-  it('answers every measure request even when the height has not changed', () => {
+  const runBridge = () => {
     const code = withHtmlArtifactResizeBridge('<p>x</p>').match(
       /<script data-notion-next-auto-height>([\s\S]*?)<\/script>/
     )[1]
@@ -90,20 +90,36 @@ describe('NotionEmbed', () => {
       body: {
         children: [],
         scrollHeight: 224,
-        getBoundingClientRect: () => ({ top: 0, bottom: 224 })
+        getBoundingClientRect: () => ({ top: 0, bottom: frame.height })
       }
     }
+    const frame = { height: 224, parent, observed: null }
     // eslint-disable-next-line no-new-func
     new Function('window', 'document', 'ResizeObserver', 'MutationObserver', code)(
       fakeWindow,
-      fakeDocument
+      fakeDocument,
+      undefined,
+      class {
+        constructor(callback) {
+          frame.mutate = callback
+        }
+
+        observe(target, options) {
+          frame.observed = options
+        }
+      }
     )
-    const ask = () =>
+    frame.ask = () =>
       listeners.message({
         source: parent,
         data: { type: HTML_ARTIFACT_MEASURE_MESSAGE }
       })
+    frame.heights = () => parent.postMessage.mock.calls.map(([data]) => data.height)
+    return frame
+  }
 
+  it('answers every measure request even when the height has not changed', () => {
+    const { ask, parent } = runBridge()
     ask()
     parent.postMessage.mockClear()
     ask()
@@ -112,6 +128,36 @@ describe('NotionEmbed', () => {
       { type: HTML_ARTIFACT_RESIZE_MESSAGE, height: 224 },
       '*'
     )
+  })
+
+  it('settles on the taller height when two layouts keep triggering each other', () => {
+    const frame = runBridge()
+    for (const height of [400, 224, 400, 224]) {
+      frame.height = height
+      frame.mutate()
+    }
+
+    expect(frame.heights()).toEqual([224, 400])
+  })
+
+  it('still shrinks back when content is removed later', () => {
+    const now = jest.spyOn(Date, 'now').mockReturnValue(1000)
+    const frame = runBridge()
+    frame.height = 400
+    frame.mutate()
+    now.mockReturnValue(2000)
+    frame.height = 224
+    frame.mutate()
+    now.mockRestore()
+
+    expect(frame.heights()).toEqual([224, 400, 224])
+  })
+
+  it('measures again when only a class changes', () => {
+    expect(runBridge().observed).toMatchObject({
+      attributes: true,
+      attributeFilter: expect.arrayContaining(['class', 'style'])
+    })
   })
 
   it('asks for a fresh measurement when the frame loads', () => {
