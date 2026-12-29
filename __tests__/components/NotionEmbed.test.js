@@ -68,6 +68,76 @@ describe('NotionEmbed', () => {
     expect(frame.parentElement).toHaveStyle('height: 84px')
   })
 
+  const runBridge = () => {
+    const code = withHtmlArtifactResizeBridge('<p>x</p>').match(
+      /<script data-notion-next-auto-height>([\s\S]*?)<\/script>/
+    )[1]
+    const listeners = {}
+    const parent = { postMessage: jest.fn() }
+    const fakeWindow = {
+      parent,
+      innerHeight: 500,
+      addEventListener: (type, fn) => (listeners[type] = fn),
+      requestAnimationFrame: fn => {
+        fn()
+        return null
+      },
+      getComputedStyle: () => ({ marginTop: '0', marginBottom: '0' })
+    }
+    const fakeDocument = {
+      readyState: 'complete',
+      addEventListener: (type, fn) => (listeners[type] = fn),
+      body: {
+        children: [],
+        scrollHeight: 224,
+        getBoundingClientRect: () => ({ top: 0, bottom: frame.height })
+      }
+    }
+    const frame = { height: 224, parent }
+    // eslint-disable-next-line no-new-func
+    new Function('window', 'document', 'ResizeObserver', 'MutationObserver', code)(
+      fakeWindow,
+      fakeDocument,
+      undefined,
+      class {
+        constructor(callback) {
+          frame.mutate = callback
+        }
+
+        observe() {}
+      }
+    )
+    frame.ask = () =>
+      listeners.message({
+        source: parent,
+        data: { type: HTML_ARTIFACT_MEASURE_MESSAGE }
+      })
+    frame.heights = () => parent.postMessage.mock.calls.map(([data]) => data.height)
+    return frame
+  }
+
+  it('answers every measure request even when the height has not changed', () => {
+    const { ask, parent } = runBridge()
+    ask()
+    parent.postMessage.mockClear()
+    ask()
+
+    expect(parent.postMessage).toHaveBeenCalledWith(
+      { type: HTML_ARTIFACT_RESIZE_MESSAGE, height: 224 },
+      '*'
+    )
+  })
+
+  it('follows the content when it grows and shrinks back quickly', () => {
+    const frame = runBridge()
+    for (const height of [400, 224]) {
+      frame.height = height
+      frame.mutate()
+    }
+
+    expect(frame.heights()).toEqual([224, 400, 224])
+  })
+
   it('asks for a fresh measurement when the frame loads', () => {
     renderEmbed(htmlBlock)
     const frame = screen.getByTitle('Notion HTML block')

@@ -59,6 +59,8 @@ const HTML_ARTIFACT_RESIZE_BRIDGE = `<script data-notion-next-auto-height>
   window.addEventListener('message', event => {
     if (event.source !== window.parent) return
     if (event.data?.type !== measureMessageType) return
+    // 第一次回報時外層可能還沒開始聽，被問到就一定要重報，不能因為高度沒變就跳過
+    lastHeight = 0
     scheduleMeasure()
   })
 
