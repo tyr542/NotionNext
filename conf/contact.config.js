@@ -27,5 +27,8 @@ module.exports = {
     process.env.NEXT_PUBLIC_CONTACT_PORTALY || 'https://portaly.cc/gyozalab',
   CONTACT_PORTALY_SUPPORT:
     process.env.NEXT_PUBLIC_CONTACT_PORTALY_SUPPORT ||
-    'https://portaly.cc/gyozalab/support'
+    'https://portaly.cc/gyozalab/support',
+  CONTACT_NEWSLETTER:
+    process.env.NEXT_PUBLIC_CONTACT_NEWSLETTER ||
+    'https://mail.gyozalab.com/subscription/form'
 }

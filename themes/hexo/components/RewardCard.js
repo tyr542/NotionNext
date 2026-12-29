@@ -1,13 +1,56 @@
 import { siteConfig } from '@/lib/config'
 
 /**
+ * 卡片裡的按鈕；primary 是實心，其他是外框，讓主要動作看得出來
+ */
+const RewardButton = ({ href, primary = false, children }) => (
+    <a
+        href={href}
+        target='_blank'
+        rel='noreferrer'
+        className='reward-card-btn'
+        style={{
+            flexShrink: 0,
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '0.75rem 2rem',
+            borderRadius: '9999px',
+            border: '1px solid var(--color-accent, #8c7b75)',
+            backgroundColor: primary ? 'var(--color-accent, #8c7b75)' : 'transparent',
+            color: primary ? '#ffffff' : 'var(--color-accent, #8c7b75)',
+            fontFamily: 'var(--font-sans)',
+            fontSize: '1rem',
+            fontWeight: 600,
+            textDecoration: 'none',
+            transition: 'all 0.2s ease',
+            letterSpacing: '0.05em',
+            whiteSpace: 'nowrap',
+        }}
+        onMouseEnter={e => {
+            e.currentTarget.style.opacity = '0.85'
+            e.currentTarget.style.transform = 'translateY(-2px)'
+            e.currentTarget.style.boxShadow = '0 4px 12px rgba(140, 123, 117, 0.3)'
+        }}
+        onMouseLeave={e => {
+            e.currentTarget.style.opacity = '1'
+            e.currentTarget.style.transform = 'translateY(0)'
+            e.currentTarget.style.boxShadow = 'none'
+        }}
+    >
+        {children}
+    </a>
+)
+
+/**
  * 贊助卡片元件
- * 放置於文章底部，引導讀者前往 Portaly 贊助
+ * 放置於文章底部，引導讀者前往 Portaly 贊助、訂閱電子報
  * 設計風格完全依循部落格的 custom.css 設計系統
  * @returns {JSX.Element}
  */
 export default function RewardCard() {
     const CONTACT_PORTALY_SUPPORT = siteConfig('CONTACT_PORTALY_SUPPORT') || 'https://portaly.cc/gyozalab/support'
+    const CONTACT_NEWSLETTER = siteConfig('CONTACT_NEWSLETTER')
 
     if (!CONTACT_PORTALY_SUPPORT) {
         return <></>
@@ -54,41 +97,21 @@ export default function RewardCard() {
                     每篇文章都是踩坑後整理出來的，你的支持是最好的調味料。
                 </p>
             </div>
-            <a
-                href={CONTACT_PORTALY_SUPPORT}
-                target='_blank'
-                rel='noreferrer'
-                className='reward-card-btn'
-                style={{
-                    flexShrink: 0,
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    padding: '0.75rem 2rem',
-                    borderRadius: '9999px',
-                    backgroundColor: 'var(--color-accent, #8c7b75)',
-                    color: '#ffffff',
-                    fontFamily: 'var(--font-sans)',
-                    fontSize: '1rem',
-                    fontWeight: 600,
-                    textDecoration: 'none',
-                    transition: 'all 0.2s ease',
-                    letterSpacing: '0.05em',
-                    whiteSpace: 'nowrap',
-                }}
-                onMouseEnter={e => {
-                    e.currentTarget.style.opacity = '0.85'
-                    e.currentTarget.style.transform = 'translateY(-2px)'
-                    e.currentTarget.style.boxShadow = '0 4px 12px rgba(140, 123, 117, 0.3)'
-                }}
-                onMouseLeave={e => {
-                    e.currentTarget.style.opacity = '1'
-                    e.currentTarget.style.transform = 'translateY(0)'
-                    e.currentTarget.style.boxShadow = 'none'
-                }}
-            >
-                請我喝杯咖啡
-            </a>
+            <div style={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                justifyContent: 'center',
+                gap: '0.75rem',
+            }}>
+                <RewardButton href={CONTACT_PORTALY_SUPPORT} primary>
+                    請我喝杯咖啡
+                </RewardButton>
+                {CONTACT_NEWSLETTER && (
+                    <RewardButton href={CONTACT_NEWSLETTER}>
+                        訂閱電子報
+                    </RewardButton>
+                )}
+            </div>
         </section>
     )
 }

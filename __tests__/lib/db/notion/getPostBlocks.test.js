@@ -247,6 +247,24 @@ describe('Notion HTML artifact blocks', () => {
     expect(block.format.html_artifact_content).toBe('<p>Hi</p>')
   })
 
+  it('recognises .html attachments that Notion left without an embed_variant', async () => {
+    global.fetch = jest.fn(async () => ({ ok: true, text: async () => '<p>Hi</p>' }))
+    const untagged = createRecordMap()
+    delete untagged.block.html.value.value.format.embed_variant
+    notionAPI.getPage.mockResolvedValue(untagged)
+
+    const recordMap = await getPageWithRetry('page-1', 'unit-test')
+    const blocks = formatNotionBlock(recordMap.block)
+
+    expect(blocks.html.value.format).toMatchObject({
+      embed_variant: 'html_artifact',
+      html_artifact_content: '<p>Hi</p>',
+      block_height: 200
+    })
+    // 一般外部嵌入不能被當成小工具
+    expect(blocks.plain.value.format?.embed_variant).toBeUndefined()
+  })
+
   it('skips attachments above the size limit', async () => {
     global.fetch = jest.fn(async () => ({
       ok: true,
