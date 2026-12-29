@@ -43,7 +43,8 @@ class MyDocument extends Document {
     return (
       <Html lang={BLOG.LANG}>
         <Head>
-          {/* Google Fonts: Noto Serif TC — preconnect + preload 取代 custom.css 的 @import，避免阻塞渲染 */}
+          {/* Google Fonts: Noto Serif TC — preconnect + preload 取代 custom.css 的 @import，避免阻塞渲染。
+              手機不套用（media）：中文字型要多載約 1.3 MB，手機標題改用系統字，見 custom.css 的 --font-serif */}
           <link rel='preconnect' href='https://fonts.googleapis.com' />
           <link
             rel='preconnect'
@@ -54,10 +55,12 @@ class MyDocument extends Document {
             rel='preload'
             as='style'
             href='https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&display=swap'
+            media='(min-width: 768px)'
           />
           <link
             rel='stylesheet'
             href='https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&display=swap'
+            media='(min-width: 768px)'
           />
 
           {/* 预加载字体 */}

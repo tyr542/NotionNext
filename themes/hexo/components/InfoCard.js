@@ -34,6 +34,7 @@ export function InfoCard(props) {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <LazyImage 
               src={siteInfo?.icon} 
+              imageMaxWidth={192}
               className='w-full h-full object-cover' // 移除 rounded-full，讓父 div 控制
               // width={64} // 移除 width，讓父 div w-16 h-16 控制
               alt={siteConfig('AUTHOR')} 

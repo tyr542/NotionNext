@@ -139,6 +139,7 @@ const PostHero = ({ post, siteInfo }) => {
                 alt={post.title}
                 className='w-full h-auto object-cover object-center hover:scale-[1.01] transition-transform duration-700' 
                 priority={true}
+                sizes='(max-width: 767px) 340px, 800px'
               />
             </div>
         </div>
