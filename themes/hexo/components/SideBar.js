@@ -26,6 +26,7 @@ const SideBar = props => {
             {/* 头像 */}
             <LazyImage
               src={siteInfo?.icon}
+              imageMaxWidth={192}
               className='rounded-full'
               width={80}
               alt={siteConfig('AUTHOR')}

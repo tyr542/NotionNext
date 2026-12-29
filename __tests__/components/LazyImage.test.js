@@ -106,6 +106,79 @@ afterAll(() => {
     expect(decodeURIComponent(image.getAttribute('src'))).toContain('width=800')
   })
 
+  describe('responsive images (sizes)', () => {
+    const notionSrc =
+      'https://www.notion.so/image/example.png?table=block&id=test&width=1080'
+
+    it('emits a srcset matching the widths Notion actually returns', () => {
+      render(
+        <LazyImage src={notionSrc} alt='Hero' sizes='(max-width: 767px) 340px, 800px' />
+      )
+
+      const image = screen.getByAltText('Hero')
+      const candidates = image.getAttribute('srcset').split(', ')
+      expect(candidates.map(c => c.split(' ')[1])).toEqual(['512w', '1024w', '2048w'])
+      expect(candidates.every(c => c.startsWith('/api/image?url='))).toBe(true)
+      expect(image).toHaveAttribute('sizes', '(max-width: 767px) 340px, 800px')
+    })
+
+    it('keeps candidates within imageMaxWidth and src independent of the screen', () => {
+      render(
+        <LazyImage src={notionSrc} alt='Card' imageMaxWidth={800} sizes='500px' />
+      )
+
+      const image = screen.getByAltText('Card')
+      expect(image.getAttribute('srcset')).not.toContain('2048w')
+      expect(decodeURIComponent(image.getAttribute('src'))).toContain('width=800')
+    })
+
+    it('sets src after srcset and sizes so Safari does not fetch twice', () => {
+      const order = []
+      const original = Element.prototype.setAttribute
+      const spy = jest
+        .spyOn(Element.prototype, 'setAttribute')
+        .mockImplementation(function (name, value) {
+          if (this.tagName === 'IMG') order.push(name.toLowerCase())
+          return original.call(this, name, value)
+        })
+      render(<LazyImage src={notionSrc} alt='Order' sizes='500px' />)
+      spy.mockRestore()
+
+      expect(order).toContain('srcset')
+      expect(order.indexOf('src')).toBeGreaterThan(order.indexOf('srcset'))
+      expect(order.indexOf('src')).toBeGreaterThan(order.indexOf('sizes'))
+    })
+
+    it('still emits a srcset when the original url is already width=480', () => {
+      render(
+        <LazyImage src={notionSrc.replace('1080', '480')} alt='Small' sizes='500px' />
+      )
+
+      expect(screen.getByAltText('Small').getAttribute('srcset')).toContain('1024w')
+    })
+
+    it('does not emit a srcset for images outside Notion', () => {
+      render(
+        <LazyImage src='https://images.example.com/a.jpg?w=1200' alt='Other' sizes='500px' />
+      )
+
+      const image = screen.getByAltText('Other')
+      expect(image).not.toHaveAttribute('srcset')
+      // src 不能跟著螢幕寬度變，否則伺服器與瀏覽器算出不同網址
+      expect(image.getAttribute('src')).toContain('w=1200')
+    })
+
+    it('drops the srcset on error so the placeholder can show', () => {
+      render(<LazyImage src={notionSrc} alt='Broken' sizes='500px' />)
+
+      const image = screen.getByAltText('Broken')
+      fireEvent.error(image)
+
+      expect(image).not.toHaveAttribute('srcset')
+      expect(image.getAttribute('src')).toBe('/placeholder.png')
+    })
+  })
+
   it('uses lazy loading by default', () => {
     render(<LazyImage {...defaultProps} />)
 

@@ -19,6 +19,7 @@ import { useRef } from 'react'
  * @param {number|string} [props.width]
  * @param {number|string} [props.height]
  * @param {number} [props.imageMaxWidth]
+ * @param {string} [props.sizes] 圖片在版面上的實際寬度（同 img 的 sizes）。有給才輸出 srcset，讓瀏覽器自己挑檔案大小
  * @param {string} [props.title]
  * @param {Function} [props.onLoad]
  * @param {Function} [props.onClick]
@@ -34,6 +35,7 @@ export default function LazyImage({
   width,
   height,
   imageMaxWidth,
+  sizes,
   title,
   onLoad,
   onClick,
@@ -41,7 +43,12 @@ export default function LazyImage({
 } = {}) {
   const maxWidth = imageMaxWidth || siteConfig('IMAGE_COMPRESS_WIDTH')
   const defaultPlaceholderSrc = siteConfig('IMG_LAZY_LOAD_PLACEHOLDER')
-  const sizedSrc = resizeImageForViewport(src, maxWidth)
+  // 有給 sizes 就把 src 固定在 maxWidth（不管有沒有 srcset）：伺服器與瀏覽器算出同一個網址，
+  // 才不會先載一張大圖、又預載一張小圖
+  const srcSet = sizes ? buildSrcSet(src, maxWidth) : undefined
+  const sizedSrc = sizes
+    ? setImageWidth(src, maxWidth)
+    : resizeImageForViewport(src, maxWidth)
   // 所有 Notion 圖都走 /api/image proxy；非 Notion URL toImageProxyUrl 會原樣返回。
   // 原本只有 priority=true 走 proxy，導致非 priority（LOGO、第 3 篇之後封面）直接打
   // notion.so/image/... 被 Notion 的 hotlink 防護擋掉。
@@ -56,6 +63,8 @@ export default function LazyImage({
 
   const handleImageError = () => {
     if (!imageRef.current) return
+    // srcset 優先於 src，不拿掉就看不到備用圖
+    imageRef.current.removeAttribute('srcset')
     if (placeholderSrc && imageRef.current.src !== placeholderSrc) {
       imageRef.current.src = placeholderSrc
     } else if (defaultPlaceholderSrc) {
@@ -69,7 +78,6 @@ export default function LazyImage({
 
   const imgProps = {
     ref: imageRef,
-    src: finalSrc || defaultPlaceholderSrc,
     'data-src': src,
     alt: alt || 'Lazy loaded image',
     onLoad: handleImageLoaded,
@@ -84,8 +92,14 @@ export default function LazyImage({
     fetchpriority: priority ? 'high' : 'auto'
   }
 
+  if (srcSet) {
+    imgProps.srcSet = srcSet
+    imgProps.sizes = sizes
+  }
   if (id) imgProps.id = id
   if (title) imgProps.title = title
+  // src 一定要最後設：Safari 收到 src 就開始下載，srcset 晚到會再載一張
+  imgProps.src = finalSrc || defaultPlaceholderSrc
 
   return (
     <>
@@ -96,7 +110,10 @@ export default function LazyImage({
           <link
             rel='preload'
             as='image'
-            href={finalSrc}
+            // 有 srcset 就不給 href，看不懂 imagesrcset 的舊瀏覽器才不會多載一張
+            href={srcSet ? undefined : finalSrc}
+            imageSrcSet={srcSet}
+            imageSizes={srcSet ? sizes : undefined}
             fetchpriority='high'
           />
         </Head>
@@ -115,21 +132,25 @@ const resizeImageForViewport = (src, maxWidth) => {
     maxWidth
   )
 
+  return setImageWidth(src, screenWidth)
+}
+
+const setImageWidth = (src, width) => {
   try {
     const url = new URL(src)
 
     if (url.searchParams.has('width')) {
-      url.searchParams.set('width', screenWidth)
+      url.searchParams.set('width', width)
       return url.toString()
     }
 
     if (url.searchParams.has('w')) {
-      url.searchParams.set('w', screenWidth)
+      url.searchParams.set('w', width)
       return url.toString()
     }
 
     if (url.pathname.startsWith('/image/')) {
-      url.searchParams.set('width', screenWidth)
+      url.searchParams.set('width', width)
       url.searchParams.set('cache', 'v2')
       return url.toString()
     }
@@ -138,4 +159,24 @@ const resizeImageForViewport = (src, maxWidth) => {
   }
 
   return src
+}
+
+// Notion 圖床只輸出固定幾級寬度：要求 480 得到 512、640 得到 1024、1080 得到 2048（2026-12-30 實測）
+const NOTION_WIDTH_STEPS = [
+  [480, 512],
+  [640, 1024],
+  [1080, 2048]
+]
+
+const buildSrcSet = (src, maxWidth) => {
+  // toImageProxyUrl 只改寫 Notion 圖；其他圖床的寬度級距不同，維持單一網址
+  if (!src || toImageProxyUrl(src) === src) return undefined
+  const candidates = NOTION_WIDTH_STEPS.filter(
+    ([param]) => param <= maxWidth
+  ).map(([param, actual]) => [setImageWidth(src, param), actual])
+  // 網址不能改寬度時每個候選都一樣，給 srcset 沒有意義
+  if (new Set(candidates.map(([url]) => url)).size < 2) return undefined
+  return candidates
+    .map(([url, actual]) => `${toImageProxyUrl(url)} ${actual}w`)
+    .join(', ')
 }

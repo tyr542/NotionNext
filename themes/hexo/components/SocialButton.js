@@ -107,7 +107,7 @@ const SocialButton = () => {
           <a
             target='_blank'
             rel='noreferrer'
-            title={'youtube'}
+            title={'YouTube'}
             href={CONTACT_YOUTUBE}>
             <i className='social-icon fab fa-youtube' />
           </a>
