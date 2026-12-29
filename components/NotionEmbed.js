@@ -77,10 +77,7 @@ const HTML_ARTIFACT_RESIZE_BRIDGE = `<script data-notion-next-auto-height>
       mutationObserver.observe(document.body, {
         childList: true,
         subtree: true,
-        characterData: true,
-        // 只換 class 就顯示的內容（例如絕對定位的區塊）不會觸發 ResizeObserver
-        attributes: true,
-        attributeFilter: ['class', 'style', 'hidden', 'open']
+        characterData: true
       })
     }
 

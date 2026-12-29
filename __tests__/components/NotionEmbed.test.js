@@ -93,7 +93,7 @@ describe('NotionEmbed', () => {
         getBoundingClientRect: () => ({ top: 0, bottom: frame.height })
       }
     }
-    const frame = { height: 224, parent, observed: null }
+    const frame = { height: 224, parent }
     // eslint-disable-next-line no-new-func
     new Function('window', 'document', 'ResizeObserver', 'MutationObserver', code)(
       fakeWindow,
@@ -104,9 +104,7 @@ describe('NotionEmbed', () => {
           frame.mutate = callback
         }
 
-        observe(target, options) {
-          frame.observed = options
-        }
+        observe() {}
       }
     )
     frame.ask = () =>
@@ -138,13 +136,6 @@ describe('NotionEmbed', () => {
     }
 
     expect(frame.heights()).toEqual([224, 400, 224])
-  })
-
-  it('measures again when only a class changes', () => {
-    expect(runBridge().observed).toMatchObject({
-      attributes: true,
-      attributeFilter: expect.arrayContaining(['class', 'style'])
-    })
   })
 
   it('asks for a fresh measurement when the frame loads', () => {
