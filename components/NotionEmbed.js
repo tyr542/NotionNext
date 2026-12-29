@@ -18,8 +18,6 @@ const HTML_ARTIFACT_RESIZE_BRIDGE = `<script data-notion-next-auto-height>
   const measureMessageType = ${JSON.stringify(HTML_ARTIFACT_MEASURE_MESSAGE)}
   let frameId = null
   let lastHeight = 0
-  let previousHeight = 0
-  let changedAt = 0
 
   const measure = () => {
     frameId = null
@@ -49,13 +47,7 @@ const HTML_ARTIFACT_RESIZE_BRIDGE = `<script data-notion-next-auto-height>
     height = Math.ceil(height)
     if (!Number.isFinite(height) || height <= 0 || height === lastHeight) return
 
-    // 有些版面會隨外框高度切換，兩個高度會互相觸發個沒完；短時間內要縮回上一個高度就留在較高的
-    const now = Date.now()
-    if (height === previousHeight && height < lastHeight && now - changedAt < 300) return
-
-    previousHeight = lastHeight
     lastHeight = height
-    changedAt = now
     window.parent.postMessage({ type: messageType, height }, '*')
   }
 

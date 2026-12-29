@@ -130,25 +130,12 @@ describe('NotionEmbed', () => {
     )
   })
 
-  it('settles on the taller height when two layouts keep triggering each other', () => {
+  it('follows the content when it grows and shrinks back quickly', () => {
     const frame = runBridge()
-    for (const height of [400, 224, 400, 224]) {
+    for (const height of [400, 224]) {
       frame.height = height
       frame.mutate()
     }
-
-    expect(frame.heights()).toEqual([224, 400])
-  })
-
-  it('still shrinks back when content is removed later', () => {
-    const now = jest.spyOn(Date, 'now').mockReturnValue(1000)
-    const frame = runBridge()
-    frame.height = 400
-    frame.mutate()
-    now.mockReturnValue(2000)
-    frame.height = 224
-    frame.mutate()
-    now.mockRestore()
 
     expect(frame.heights()).toEqual([224, 400, 224])
   })
