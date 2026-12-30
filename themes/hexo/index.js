@@ -349,9 +349,9 @@ const Layout404 = () => {
         height='585'
         alt='拿著地圖、站在路標旁邊迷路的煎餃'
       />
-      <h1 className='lost-page-title'>煎餃迷路了，這裡沒有這一頁</h1>
+      <h1 className='lost-page-title'>煎餃迷路了</h1>
       <p className='lost-page-text'>
-        網址可能打錯，或文章搬家了。挑一條路走吧。
+        這裡沒有你要找的頁面，挑一條路走吧。
       </p>
       <div className='lost-page-links'>
         <SmartLink href='/archive' className='lost-page-link is-primary'>
