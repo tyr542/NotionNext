@@ -119,10 +119,7 @@ a:hover, .notion-link:hover {
 .lost-page-title {
     margin-top: 1rem;
     font-family: var(--font-serif);
-    font-size: 1.5rem;
     text-wrap: balance;
-    font-weight: 700;
-    line-height: 1.5;
 }
 
 .lost-page-text {
@@ -1395,12 +1392,21 @@ img.rounded-full, .user-avatar {
     opacity: 0.8;
 }
 
+/* Level 3：文章同時用到標題 1 到標題 4 時 */
+.notion-table-of-contents-item-indent-level-3,
+[class*="indent-level-3"] {
+    padding-left: 60px !important;
+    font-size: 0.9rem !important;
+    opacity: 0.8;
+}
+
 .notion-table-of-contents a span,
 .catalog-item span,
 .toc-link span,
 .notion-table-of-contents-item-indent-level-0 span,
 .notion-table-of-contents-item-indent-level-1 span,
-.notion-table-of-contents-item-indent-level-2 span {
+.notion-table-of-contents-item-indent-level-2 span,
+.notion-table-of-contents-item-indent-level-3 span {
     margin-left: 0 !important;
     margin-right: 0 !important;
     display: block !important;

@@ -79,7 +79,8 @@ export default function LazyImage({
   const imgProps = {
     ref: imageRef,
     'data-src': src,
-    alt: alt || 'Lazy loaded image',
+    // 裝飾用的圖可以傳空字串，報讀器會略過
+    alt: alt ?? 'Lazy loaded image',
     onLoad: handleImageLoaded,
     onError: handleImageError,
     className: className || '',
