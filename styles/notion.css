@@ -1406,7 +1406,7 @@ code[class*='language-'] {
   white-space: normal;
 }
 
-.katex-display > .katex > .katex-html > .tag {
+.katex-display > .katex > .katex-html > .katex-tag {
   position: inherit !important;
 }
 
