@@ -47,6 +47,17 @@ describe('search keyword paginated page', () => {
 
       return {
         block: {
+          'post-1': {
+            value: { id: 'post-1', type: 'page', content: ['text-1'] }
+          },
+          // 快取會夾帶別篇草稿，不能出現在搜尋結果
+          'draft-text': {
+            value: {
+              id: 'draft-text',
+              type: 'text',
+              properties: { title: [['Keyword in a draft']] }
+            }
+          },
           'text-1': {
             value: {
               id: 'text-1',
@@ -68,5 +79,7 @@ describe('search keyword paginated page', () => {
     expect(getDataFromCache).toHaveBeenCalledWith('page_content_post-1', true)
     expect(result.props.postCount).toBe(1)
     expect(result.props.posts).toHaveLength(1)
+    expect(result.props.posts[0].results).toContain('Keyword hidden in body')
+    expect(JSON.stringify(result.props)).not.toContain('Keyword in a draft')
   })
 })

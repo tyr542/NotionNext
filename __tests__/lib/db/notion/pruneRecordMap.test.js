@@ -429,8 +429,8 @@ describe('pruneRecordMapForPost', () => {
     })
 
     it('keeps titles of published posts related from another database', () => {
-      // uuid(98) 是 Notion 只給編號、沒給內容的關聯
-      const relation = [...Object.keys(rows), uuid(98)].map(id => ['‣', [['p', id]]])
+      // uuid(98) 只給編號、uuid(99) 只給權限，都看不出公開了沒
+      const relation = [...Object.keys(rows), uuid(98), uuid(99)].map(id => ['‣', [['p', id]]])
       const result = pruneRecordMapForPost(
         embed({
           root: { parent_id: BLOG_DB },
@@ -444,7 +444,7 @@ describe('pruneRecordMapForPost', () => {
               properties: { title: [['系列']], rel: relation }
             })
           },
-          extraBlocks: rows
+          extraBlocks: { ...rows, [uuid(99)]: record({ role: 'none' }) }
         }),
         POST
       )
@@ -452,7 +452,7 @@ describe('pruneRecordMapForPost', () => {
       expect(result.block[ROW]).toBeDefined()
       expect(result.block[uuid(93)].value.properties).toEqual({ title: [['已發布']] })
       // 連編號都不能留，不然可以拿編號去開還沒公開的文章
-      for (const id of [uuid(94), uuid(95), uuid(96), uuid(98)]) {
+      for (const id of [uuid(94), uuid(95), uuid(96), uuid(98), uuid(99)]) {
         expect(JSON.stringify(result)).not.toContain(id)
       }
     })
