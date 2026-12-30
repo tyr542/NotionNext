@@ -68,6 +68,36 @@ describe('NotionEmbed', () => {
     expect(frame.parentElement).toHaveStyle('height: 84px')
   })
 
+  it('adds a collapsed plain-text copy outside the frame for crawlers', () => {
+    const { container } = renderEmbed({
+      ...htmlBlock,
+      format: {
+        ...htmlBlock.format,
+        html_artifact_content:
+          '<p>蒸 8 分鐘</p><img src=x onerror=alert(1)><p>&lt;img src=x&gt;</p>'
+      }
+    })
+
+    const details = container.querySelector('details')
+    expect(details).not.toHaveAttribute('open')
+    expect(details.closest('iframe')).toBeNull()
+    expect([...details.querySelectorAll('p')].map(p => p.textContent)).toEqual([
+      '蒸 8 分鐘',
+      '<img src=x>'
+    ])
+    // 小工具的標籤只能待在隔離框裡，不能跑到部落格頁面上
+    expect(details.querySelector('img')).toBeNull()
+  })
+
+  it('skips the text copy when the widget has no readable text', () => {
+    const { container } = renderEmbed({
+      ...htmlBlock,
+      format: { ...htmlBlock.format, html_artifact_content: '<canvas></canvas>' }
+    })
+    expect(container.querySelector('iframe')).not.toBeNull()
+    expect(container.querySelector('details')).toBeNull()
+  })
+
   const runBridge = () => {
     const code = withHtmlArtifactResizeBridge('<p>x</p>').match(
       /<script data-notion-next-auto-height>([\s\S]*?)<\/script>/

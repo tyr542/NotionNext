@@ -18,7 +18,7 @@ module.exports = {
       { userAgent: 'ClaudeBot', allow: '/', disallow: ['/api/', '/_next/', '/admin/', '/private/'] },
       { userAgent: 'PerplexityBot', allow: '/' },
       { userAgent: 'Amazonbot', disallow: '/' },
-      { userAgent: 'Google-Extended', disallow: '/' }
+      { userAgent: 'Google-Extended', allow: '/', disallow: ['/api/', '/_next/', '/admin/', '/private/'] }
     ],
     additionalSitemaps: [
       `${BLOG.LINK}/rss/feed.xml`

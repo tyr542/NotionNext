@@ -2088,6 +2088,29 @@ figure.notion-asset-wrapper.notion-asset-wrapper-video > div {
   padding: 0 16px;
 }
 
+/* HTML 小工具下方的文字版 */
+.notion-html-text {
+  margin-top: 6px;
+  font-size: 0.875rem;
+  line-height: 1.7;
+  color: rgba(55, 53, 47, 0.78);
+}
+
+.notion-html-text > summary {
+  width: fit-content;
+  padding: 6px 0;
+  cursor: pointer;
+}
+
+.notion-html-text > p {
+  margin: 0 0 4px;
+  overflow-wrap: anywhere;
+}
+
+html.dark .notion-html-text {
+  color: rgba(229, 231, 235, 0.78);
+}
+
 /* Notion 分頁標籤 */
 .notion-tabs {
   width: 100%;

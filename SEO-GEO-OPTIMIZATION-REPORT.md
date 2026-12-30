@@ -20,8 +20,8 @@
 
 ### 1.3 lib/robots.txt.js
 重寫為部分開放 AI 爬蟲策略：
-- **開放**：GPTBot、ClaudeBot、PerplexityBot（允許被 AI 搜尋引擎引用）
-- **封鎖**：Amazonbot、Google-Extended（封鎖 AI 訓練用途）
+- **開放**：GPTBot、ClaudeBot、PerplexityBot、Google-Extended（2026-12-30 起，允許被 AI 搜尋引擎引用）
+- **封鎖**：Amazonbot
 - 所有爬蟲封鎖 /api/、/_next/、/admin/、/private/
 
 ### 1.4 next-sitemap.config.js
@@ -298,7 +298,7 @@
 | ClaudeBot | 開放 | 讓 Claude 能引用你的內容 |
 | PerplexityBot | 開放 | 讓 Perplexity 能引用你的內容 |
 | Amazonbot | 封鎖 | 主要用於 Alexa/Amazon 產品，無需開放 |
-| Google-Extended | 封鎖 | Google AI 訓練用途，不影響搜尋排名 |
+| Google-Extended | 開放（2026-12-30 起） | 讓 Gemini 能引用你的內容；同一個開關也會允許模型訓練，不影響搜尋排名 |
 
 ### 所有爬蟲共同封鎖
 - `/api/` — API 路由
