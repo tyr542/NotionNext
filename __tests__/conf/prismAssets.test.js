@@ -6,7 +6,7 @@ const publicFile = url => path.join(process.cwd(), 'public', url)
 const packageDir = path.dirname(require.resolve('prismjs/package.json'))
 const read = file => fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n')
 
-// 升級 prismjs 後這裡會失敗，把 components/*.min.js 與 autoloader 重新複製到 public/js/prismjs
+// 升級 prismjs 後要跑這支測試（GitHub 不會自動跑）；失敗就把 components/*.min.js 與 autoloader 重新複製到 public/js/prismjs
 describe('程式碼上色檔', () => {
   it('從自己的網站載入，不靠外部 CDN', () => {
     expect(PRISM_JS_PATH).toMatch(/^\/js\/prismjs\/.*\/$/)
