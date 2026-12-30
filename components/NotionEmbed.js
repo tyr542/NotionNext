@@ -1,4 +1,5 @@
 import NotionTabs from '@/components/NotionTabs'
+import { getHtmlArtifactTextLines } from '@/lib/utils/htmlArtifactText'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { NotionRenderer, useNotionContext } from 'react-notion-x'
 
@@ -136,6 +137,7 @@ const HtmlArtifact = ({ block }) => {
   const iframeRef = useRef(null)
   const html = block.format.html_artifact_content
   const srcDoc = useMemo(() => withHtmlArtifactResizeBridge(html), [html])
+  const textLines = useMemo(() => getHtmlArtifactTextLines(html), [html])
   const [height, setHeight] = useState(
     () =>
       normalizeHtmlArtifactHeight(block.format.block_height) ||
@@ -181,6 +183,15 @@ const HtmlArtifact = ({ block }) => {
           sandbox='allow-scripts allow-forms allow-popups'
         />
       </div>
+      {/* 框內的字爬蟲不一定會讀，這裡放一份純文字；收合時原始碼裡仍然有 */}
+      {textLines.length > 0 && (
+        <details className='notion-html-text'>
+          <summary>小工具文字版</summary>
+          {textLines.map((line, index) => (
+            <p key={index}>{line}</p>
+          ))}
+        </details>
+      )}
     </figure>
   )
 }
