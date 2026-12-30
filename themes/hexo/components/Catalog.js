@@ -23,7 +23,6 @@ const Catalog = ({ toc }) => {
 
   // 目录自动滚动
   const tRef = useRef(null)
-  const tocIds = []
 
   // 同步选中目录事件
   const [activeSection, setActiveSection] = useState(null)
@@ -53,10 +52,22 @@ const Catalog = ({ toc }) => {
         break
       }
       setActiveSection(currentSectionId)
-      const index = tocIds.indexOf(currentSectionId) || 0
-      tRef?.current?.scrollTo({ top: 28 * index, behavior: 'smooth' })
     }, throttleMs)
   )
+
+  // 把目前段落捲到目錄中間。量實際位置，標題換行、手機目錄較矮時也捲得準
+  useEffect(() => {
+    const box = tRef.current
+    const item = box?.querySelector('.catalog-item.active')
+    if (!item) return
+    const boxRect = box.getBoundingClientRect()
+    const itemRect = item.getBoundingClientRect()
+    const top =
+      box.scrollTop +
+      (itemRect.top - boxRect.top) -
+      (box.clientHeight - itemRect.height) / 2
+    box.scrollTo({ top: Math.max(0, top), behavior: 'smooth' })
+  }, [activeSection])
 
   // 无目录就直接返回空
   if (!toc || toc.length < 1) {
@@ -81,7 +92,6 @@ const Catalog = ({ toc }) => {
         <nav className='h-full  text-black'>
           {toc.map(tocItem => {
             const id = uuidToId(tocItem.id)
-            tocIds.push(id)
             return (
               <a
                 key={id}

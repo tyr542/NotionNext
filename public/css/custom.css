@@ -1656,29 +1656,51 @@ html.dark .notion-inline-code {
 /* ==========================================================================
    14. 引言 (Quote) 樣式
    ========================================================================== */
+/* 直角引號：用中文的「」當外框，只畫左上與右下兩個角。內文用正體，長案例才好讀 */
 #article-wrapper .notion-quote,
 #article-wrapper blockquote {
-    width: auto !important;
-    max-width: 100% !important;
+    position: relative !important;
+    display: block !important;
     box-sizing: border-box !important;
-    margin: 1.5rem 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 2.25rem 0 !important;
+    padding: 1.15rem 1.6rem !important;
+    border: none !important;
+    border-radius: 0 !important;
+    background: none !important;
     box-shadow: none !important;
+    font-family: var(--font-sans) !important;
+    font-size: 1.05rem !important;
+    font-style: normal !important;
+    line-height: 1.9 !important;
+    color: #3a3a3a !important;
 }
 
-#article-wrapper .notion-quote,
-#article-wrapper blockquote {
-    display: block !important;
-    padding: 1.1rem 1.25rem 1.1rem 1.4rem !important;
-    border: none !important;
-    border-left: 3px solid rgba(140, 123, 117, 0.55) !important;
-    border-radius: 0 14px 14px 0 !important;
-    background:
-        linear-gradient(90deg, rgba(140, 123, 117, 0.08) 0%, rgba(140, 123, 117, 0.04) 60%, rgba(140, 123, 117, 0.00) 100%) !important;
-    font-family: var(--font-serif) !important;
-    font-size: 1.08rem !important;
-    font-style: italic !important;
-    line-height: 1.95 !important;
-    color: #4a413d !important;
+#article-wrapper .notion-quote::before,
+#article-wrapper .notion-quote::after,
+#article-wrapper blockquote::before,
+#article-wrapper blockquote::after {
+    content: '';
+    position: absolute;
+    width: 1.35rem;
+    height: 1.35rem;
+    border: 0 solid var(--color-accent);
+    pointer-events: none;
+}
+
+#article-wrapper .notion-quote::before,
+#article-wrapper blockquote::before {
+    top: 0;
+    left: 0;
+    border-width: 2px 0 0 2px;
+}
+
+#article-wrapper .notion-quote::after,
+#article-wrapper blockquote::after {
+    right: 0;
+    bottom: 0;
+    border-width: 0 2px 2px 0;
 }
 
 #article-wrapper .notion-quote .notion-text,
@@ -1703,16 +1725,6 @@ html.dark .notion-inline-code {
     text-transform: uppercase;
     color: rgba(74, 65, 61, 0.72);
 }
-
-@media (min-width: 768px) {
-    #article-wrapper .notion-quote,
-    #article-wrapper blockquote {
-        margin: 2rem 1rem 2rem 2.25rem !important;
-        padding: 1.35rem 1.75rem 1.35rem 1.6rem !important;
-    }
-}
-
-
 
 /* ==========================================================================
    15. Callout 提示框樣式
