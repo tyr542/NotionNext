@@ -54,20 +54,19 @@
   },
   "dependencies": {
     "@clerk/localizations": "^3.37.9",
-    "@clerk/nextjs": "^5.7.6",
+    "@clerk/nextjs": "^6.39.12",
     "@headlessui/react": "^1.7.19",
     "@next/bundle-analyzer": "^15.5.29",
-    "@opennextjs/cloudflare": "^1.20.18",
+    "@opennextjs/cloudflare": "^1.21.2",
     "@vercel/analytics": "^1.6.1",
     "algoliasearch": "^4.25.2",
     "axios": "^1.20.0",
-    "critters": "^0.0.25",
     "feed": "^4.2.2",
     "ioredis": "^5.11.1",
     "js-md5": "^0.8.3",
     "lodash": "^4.18.1",
     "memory-cache": "^0.2.0",
-    "next": "^15.5.29",
+    "next": "^15.5.31",
     "notion-client": "7.10.0",
     "notion-utils": "7.10.0",
     "react": "^18.3.1",
@@ -135,6 +134,12 @@
     "yaml": "^2.8.3",
     "browserslist": "^4.28.7",
     "@grpc/grpc-js": "^1.14.6",
-    "@protobufjs/utf8": "^1.1.2"
+    "@protobufjs/utf8": "^1.1.2",
+    "terser": "^5.51.4",
+    "katex": "0.18.4",
+    "@typescript-eslint/typescript-estree": {
+      "minimatch": "^11.0.31"
+    },
+    "parse5": "^8.1.1"
   }
 }
