@@ -2,7 +2,7 @@ import BLOG from '@/blog.config'
 import { assertNotionDataAvailable } from '@/lib/utils/postStaticProps'
 import { getDataFromCache } from '@/lib/cache/cache_manager'
 import { siteConfig } from '@/lib/config'
-import { getPageContentText } from '@/lib/db/notion/getPageContentText'
+import { pruneRecordMapForPost } from '@/lib/db/notion/pruneRecordMap'
 import { fetchGlobalAllData } from '@/lib/db/SiteDataApi'
 import {
   sanitizeListItemForProps,
@@ -34,7 +34,11 @@ export async function getStaticProps({ params: { keyword, page }, locale, revali
   const allPosts = allPages?.filter(
     page => page.type === 'Post' && page.status === 'Published'
   )
-  props.posts = await filterByMemCache(allPosts, keyword)
+  props.posts = await filterByMemCache(
+    allPosts,
+    keyword,
+    props.NOTION_CONFIG
+  )
   props.postCount = props.posts.length
   const POSTS_PER_PAGE = siteConfig('POSTS_PER_PAGE', 12, props?.NOTION_CONFIG)
   // 处理分页
@@ -66,19 +70,70 @@ export function getStaticPaths() {
 }
 
 /**
+ * 将对象的指定字段拼接到字符串
+ * @param sourceTextArray
+ * @param targetObj
+ * @param key
+ * @returns {*}
+ */
+function appendText(sourceTextArray, targetObj, key) {
+  if (!targetObj) {
+    return sourceTextArray
+  }
+  const textArray = targetObj[key]
+  const text = textArray ? getTextContent(textArray) : ''
+  if (text && text !== 'Untitled') {
+    return sourceTextArray.concat(text)
+  }
+  return sourceTextArray
+}
+
+/**
+ * 递归获取层层嵌套的数组
+ * @param {*} textArray
+ * @returns
+ */
+function getTextContent(textArray) {
+  if (typeof textArray === 'object' && isIterable(textArray)) {
+    let result = ''
+    for (const textObj of textArray) {
+      result = result + getTextContent(textObj)
+    }
+    return result
+  } else if (typeof textArray === 'string') {
+    return textArray
+  }
+}
+
+/**
+ * 对象是否可以遍历
+ * @param {*} obj
+ * @returns
+ */
+const isIterable = obj =>
+  obj != null && typeof obj[Symbol.iterator] === 'function'
+
+/**
  * 在内存缓存中进行全文索引
  * @param {*} allPosts
  * @param keyword 关键词
  * @returns
  */
-async function filterByMemCache(allPosts, keyword) {
+async function filterByMemCache(allPosts, keyword, notionConfig) {
   const filterPosts = []
   if (keyword) {
     keyword = keyword.trim()
   }
   for (const post of allPosts) {
     const cacheKey = 'page_content_' + post.id
-    const page = await getDataFromCache(cacheKey, true)
+    // 快取裡夾帶整個文章資料庫，先過濾才不會搜到草稿；加密文章不搜內文
+    const page = post.password
+      ? null
+      : pruneRecordMapForPost(
+          await getDataFromCache(cacheKey, true),
+          post.id,
+          notionConfig
+        )
     const tagContent =
       post?.tags && Array.isArray(post?.tags) ? post?.tags.join(' ') : ''
     const categoryContent =
@@ -87,8 +142,15 @@ async function filterByMemCache(allPosts, keyword) {
         : ''
     const articleInfo = post.title + post.summary + tagContent + categoryContent
     let hit = articleInfo.indexOf(keyword) > -1
-    // 快取裡夾帶整個文章資料庫，只能取這篇文章自己的內文，不能整包翻
-    const indexContent = [post.summary, getPageContentText(post, page)]
+    let indexContent = [post.summary]
+    if (page && page.block) {
+      const contentIds = Object.keys(page.block)
+      contentIds.forEach(id => {
+        const properties = page?.block[id]?.value?.properties
+        indexContent = appendText(indexContent, properties, 'title')
+        indexContent = appendText(indexContent, properties, 'caption')
+      })
+    }
     // console.log('全文搜索缓存', cacheKey, page != null)
     post.results = []
     let hitCount = 0

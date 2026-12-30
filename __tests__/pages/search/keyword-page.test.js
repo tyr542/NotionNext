@@ -48,7 +48,7 @@ describe('search keyword paginated page', () => {
       return {
         block: {
           'post-1': {
-            value: { id: 'post-1', type: 'page', content: ['text-1'] }
+            value: { id: 'post-1', type: 'page', content: ['columns'] }
           },
           // 快取會夾帶別篇草稿，不能出現在搜尋結果
           'draft-text': {
@@ -57,6 +57,10 @@ describe('search keyword paginated page', () => {
               type: 'text',
               properties: { title: [['Keyword in a draft']] }
             }
+          },
+          // 多欄排版的內文也要搜得到
+          columns: {
+            value: { id: 'columns', type: 'column_list', content: ['text-1'] }
           },
           'text-1': {
             value: {
