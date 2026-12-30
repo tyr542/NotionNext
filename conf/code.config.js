@@ -4,9 +4,10 @@
 module.exports = {
   // START********代码相关********
   // PrismJs 代码相关
-  PRISM_JS_PATH: 'https://npm.elemecdn.com/prismjs@1.29.0/components/',
-  PRISM_JS_AUTO_LOADER:
-    'https://npm.elemecdn.com/prismjs@1.29.0/plugins/autoloader/prism-autoloader.min.js',
+  // 檔案放在自己的網站（從 node_modules/prismjs 複製），不靠外部 CDN：
+  // CDN 連不上時，程式碼會沒有顏色，折疊和複製按鈕也不會出現
+  PRISM_JS_PATH: '/js/prismjs/components/',
+  PRISM_JS_AUTO_LOADER: '/js/prismjs/plugins/autoloader/prism-autoloader.min.js',
 
   // 代码主题：已改为在 public/css/custom.css 自写 One Dark 配色，故此处留空。
   // loadExternalResource 遇到空字符串会短路、不加载任何外部主题 CDN（见 lib/utils/index.js 的 `|| !url`）。
