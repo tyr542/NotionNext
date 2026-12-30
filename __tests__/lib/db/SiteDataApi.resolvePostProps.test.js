@@ -209,6 +209,28 @@ describe('resolvePostProps', () => {
     expect(props.notice).toBeNull()
   })
 
+  it('does not carry drafts along with the published notice', async () => {
+    mockPageIds = ['published-1', 'published-notice']
+    mockPagePropsById['published-notice'] = {
+      ...mockPagePropsById['published-1'],
+      id: 'published-notice',
+      type: 'Notice',
+      slug: 'published-notice'
+    }
+    const { fetchNotionPageBlocks } = await import('@/lib/db/notion/getPostBlocks')
+    fetchNotionPageBlocks.mockImplementationOnce(async id => ({
+      block: {
+        [id]: { value: { id, type: 'page', content: [] } },
+        draft: { value: { id: 'draft', type: 'page' } }
+      }
+    }))
+
+    const { fetchGlobalAllData } = await import('@/lib/db/SiteDataApi')
+    const props = await fetchGlobalAllData({ from: 'test-notice-drafts' })
+
+    expect(Object.keys(props.notice.blockMap.block)).toEqual(['published-notice'])
+  })
+
   it('keeps explicitly published notice render data in global site data', async () => {
     mockPageIds = ['published-1', 'published-notice']
     mockPagePropsById['published-notice'] = {
@@ -228,7 +250,7 @@ describe('resolvePostProps', () => {
     })
 
     expect(props.notice?.title).toBe('Published notice')
-    expect(props.notice?.blockMap).toEqual({
+    expect(props.notice?.blockMap).toMatchObject({
       block: {
         'published-notice': {
           value: {

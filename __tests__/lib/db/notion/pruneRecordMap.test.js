@@ -377,10 +377,15 @@ describe('pruneRecordMapForPost', () => {
         }),
         [SERIES_DB]: record({
           id: SERIES_DB,
-          schema: { title: { name: '名稱' }, rel: { name: '文章' } }
+          schema: {
+            title: { name: '名稱' },
+            rel: { name: '文章', type: 'relation' }
+          }
         })
       },
-      collection_view: { [VIEW]: record({ id: VIEW, type: 'table' }) },
+      collection_view: {
+        [VIEW]: record({ id: VIEW, type: 'table', page_sort: Object.keys(rows) })
+      },
       collection_query: {
         [db]: { [VIEW]: { collection_group_results: { blockIds: Object.keys(rows) } } }
       }
@@ -406,7 +411,8 @@ describe('pruneRecordMapForPost', () => {
         result.collection_query[BLOG_DB][VIEW].collection_group_results.blockIds
       ).toEqual([uuid(93)])
       const output = JSON.stringify(result)
-      for (const leaked of ['草稿', '隱藏', '排程', 'secret-pw']) {
+      const hiddenIds = [uuid(94), uuid(95), uuid(96)]
+      for (const leaked of ['草稿', '隱藏', '排程', 'secret-pw', ...hiddenIds]) {
         expect(output).not.toContain(leaked)
       }
       expect(output).toContain('已發布')
@@ -423,7 +429,8 @@ describe('pruneRecordMapForPost', () => {
     })
 
     it('keeps titles of published posts related from another database', () => {
-      const relation = Object.keys(rows).map(id => ['‣', [['p', id]]])
+      // uuid(98) 是 Notion 只給編號、沒給內容的關聯
+      const relation = [...Object.keys(rows), uuid(98)].map(id => ['‣', [['p', id]]])
       const result = pruneRecordMapForPost(
         embed({
           root: { parent_id: BLOG_DB },
@@ -445,7 +452,7 @@ describe('pruneRecordMapForPost', () => {
       expect(result.block[ROW]).toBeDefined()
       expect(result.block[uuid(93)].value.properties).toEqual({ title: [['已發布']] })
       // 連編號都不能留，不然可以拿編號去開還沒公開的文章
-      for (const id of [uuid(94), uuid(95), uuid(96)]) {
+      for (const id of [uuid(94), uuid(95), uuid(96), uuid(98)]) {
         expect(JSON.stringify(result)).not.toContain(id)
       }
     })
