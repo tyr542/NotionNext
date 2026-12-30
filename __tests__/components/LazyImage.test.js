@@ -241,4 +241,10 @@ afterAll(() => {
     const image = screen.getByAltText('Test image')
     expect(image).toHaveStyle('border: 1px solid red')
   })
+
+  it('keeps an empty alt so screen readers skip decorative images', () => {
+    const { container } = render(<LazyImage src='/cover.jpg' alt='' />)
+
+    expect(container.querySelector('img')).toHaveAttribute('alt', '')
+  })
 })

@@ -13,30 +13,19 @@ export const BlogPostCardInfo = ({
   post,
   showPreview,
   showPageCover,
-  showSummary,
-  align = 'left'
+  showSummary
 }) => {
   const dateText = post?.publishDay || post.lastEditedDay
-  const isRight = align === 'right'
-
-  // 對齊邏輯
-  const justifyClass = isRight
-    ? 'justify-start md:justify-end'
-    : 'justify-start'
-
-  const alignClass = isRight
-    ? 'text-left items-start md:text-right md:items-end'
-    : 'text-left items-start'
 
   return (
     <article className='flex flex-col h-full w-full p-4 md:p-8 relative overflow-hidden'> 
       
       {/* 內容垂直置中區塊 */}
-      <div className={`flex flex-col justify-center h-full w-full ${alignClass}`}>
+      <div className='flex flex-col justify-center h-full w-full text-left items-start'>
         
         {/* 1. 分類與日期 */}
         {(post?.category || dateText) && (
-          <div className={`flex w-full items-center mb-3 text-xs font-bold tracking-wider text-gray-500 dark:text-gray-400 ${justifyClass}`}>
+          <div className='flex w-full items-center mb-3 text-xs font-bold tracking-wider text-gray-500 dark:text-gray-400 justify-start'>
             {post?.category && (
               <>
                 <SmartLink 
@@ -55,7 +44,7 @@ export const BlogPostCardInfo = ({
         )}
 
         {/* 標題 */}
-        <h2 className='!text-xl md:!text-2xl font-bold text-gray-800 dark:text-gray-100 !leading-normal mb-3 line-clamp-2'>
+        <h2 className='!text-xl md:!text-2xl font-bold text-gray-800 dark:text-gray-100 !leading-normal mb-3'>
           <SmartLink href={post?.href}>
             <span className='accent-hover dark:accent-hover transition-colors'>
               {post?.title}
@@ -64,7 +53,7 @@ export const BlogPostCardInfo = ({
         </h2>
 
         {/* 3. 內文預覽區塊：整合原始摘要邏輯 */}
-        <div className={`w-full flex-grow relative overflow-hidden text-sm text-gray-600 dark:text-gray-400 leading-relaxed mb-4 opacity-90 ${isRight ? 'md:text-right' : 'md:text-left'}`}>
+        <div className='w-full flex-grow relative overflow-hidden text-sm text-gray-600 dark:text-gray-400 leading-relaxed mb-4 opacity-90'>
               
              {/* 情況 1: 預覽模式 (顯示 Notion 內文) */}
              {showPreview && post?.blockMap && (
@@ -82,7 +71,7 @@ export const BlogPostCardInfo = ({
         
         {/* 2. Tag 區塊：使用 tag-pill 樣式 */}
         {post.tagItems?.length > 0 && (
-            <div className={`mb-4 w-full flex items-center overflow-hidden ${justifyClass}`}>
+            <div className='mb-4 w-full flex items-center overflow-hidden justify-start'>
               <div className='flex flex-nowrap gap-2 overflow-x-hidden text-ellipsis whitespace-nowrap'>
                 {post.tagItems.map(tag => (
                    <SmartLink 
@@ -98,7 +87,7 @@ export const BlogPostCardInfo = ({
         )}
 
         {/* 底部資訊列：閱讀全文 */}
-        <div className={`flex w-full items-center ${justifyClass} mt-auto`}> 
+        <div className='flex w-full items-center justify-start mt-auto'> 
            <SmartLink
              href={post?.href}
              className='group inline-flex items-center text-sm font-bold text-gray-800 dark:text-white accent-hover dark:accent-hover transition-colors'

@@ -77,4 +77,30 @@ describe('getPageTableOfContents', () => {
       })
     ])
   })
+
+  it('includes heading 4 blocks one level under their heading 3', () => {
+    const block = (type, text) => ({
+      value: { type, properties: { title: [[text]] } }
+    })
+    const recordMap = {
+      block: {
+        a: block('sub_header', '常見問題'),
+        b: block('sub_sub_header', '認識這張證照'),
+        c: block('header_4', 'Q1'),
+        d: block('sub_header', '延伸資源')
+      }
+    }
+
+    const toc = getPageTableOfContents(
+      { id: 'page-id', content: ['a', 'b', 'c', 'd'] },
+      recordMap
+    )
+
+    expect(toc.map(item => [item.text, item.indentLevel])).toEqual([
+      ['常見問題', 0],
+      ['認識這張證照', 1],
+      ['Q1', 2],
+      ['延伸資源', 0]
+    ])
+  })
 })

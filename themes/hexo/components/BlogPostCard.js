@@ -71,7 +71,6 @@ const BlogPostCard = ({ index, post, showSummary, siteInfo }) => {
             showPageCover={showPageCover}
             showPreview={showPreview}
             showSummary={showSummary}
-            align={isReversed ? 'left' : 'right'}
           />
         </div>
 

@@ -28,7 +28,7 @@ export default function ArticleRecommend({ recommendPosts, siteInfo }) {
         </div>
         <div className='section-heading-divider' />
       </div>
-      <div className='grid grid-cols-2 gap-4 md:grid-cols-3'>
+      <div className='related-grid grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-3'>
         {visiblePosts.map(post => {
           const headerImage = post?.pageCoverThumbnail || siteInfo?.pageCover
 
@@ -38,21 +38,15 @@ export default function ArticleRecommend({ recommendPosts, siteInfo }) {
               title={post.title}
               href={post?.href}
               passHref
-              className='flex h-40 cursor-pointer overflow-hidden rounded-xl'>
-              <div className='relative h-full w-full group'>
-                <div className='flex h-full w-full items-center justify-center duration-300'>
-                  <div className='z-10 line-clamp-3 select-none px-4 text-center text-lg font-bold text-white shadow-text'>
-                    {post.title}
-                  </div>
-                </div>
+              className='related-card group block'>
+              <div className='aspect-[3/2] w-full overflow-hidden rounded-xl'>
                 <LazyImage
                   src={headerImage}
-                  className='absolute top-0 h-full w-full object-cover object-center transform duration-200 group-hover:scale-110 group-hover:brightness-50'
+                  alt=''
+                  className='h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105'
                 />
-                <div className='absolute bottom-0 left-0 h-3/4 w-full'>
-                  <div className='absolute h-full w-full bg-gradient-to-b from-transparent to-black opacity-80 transition-all duration-700 group-hover:opacity-100' />
-                </div>
               </div>
+              <div className='related-card-title'>{post.title}</div>
             </SmartLink>
           )
         })}

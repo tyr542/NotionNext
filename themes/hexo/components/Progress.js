@@ -6,7 +6,7 @@ import { isBrowser } from '@/lib/utils'
  * @returns {JSX.Element}
  * @constructor
  */
-const Progress = ({ targetRef, showPercent = true }) => {
+const Progress = ({ targetRef }) => {
   const currentRef = targetRef?.current || targetRef
   const [percent, changePercent] = useState(0)
   const scrollListener = () => {
@@ -28,17 +28,11 @@ const Progress = ({ targetRef, showPercent = true }) => {
   }, [])
 
   return (
-    <div className='h-4 w-full shadow-2xl bg-gray-200 rounded-full overflow-hidden'>
+    <div className='progress-track'>
       <div
         className='progress-bar'
         style={{ width: `${percent}%` }}
-      >
-        {showPercent && (
-          <div className='absolute right-2 top-0 bottom-0 flex items-center text-white text-xs'>
-            {percent}%
-          </div>
-        )}
-      </div>
+      />
     </div>
   )
 }
