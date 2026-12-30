@@ -1331,16 +1331,30 @@ img.rounded-full, .user-avatar {
     background-color: transparent !important; 
 }
 
-/* Active 狀態 */
+/* Active 狀態：不用側線、不用底色框，像在紙上用螢光筆畫過；字重不變，換段時不會重新斷行 */
 .notion-table-of-contents .active,
 .catalog-item.active,
 .catalog-list-item-active,
 .toc-link-active {
-    color: var(--color-accent) !important;
-    font-weight: 600 !important; 
-    background-color: rgba(140, 123, 117, 0.05) !important; 
-    border-radius: 4px;
-    border-left: 2px solid var(--color-accent) !important;
+    color: var(--text-ink) !important;
+    opacity: 1 !important;
+    background: none !important;
+    border: 0 !important;
+}
+
+.catalog-item.active > span {
+    display: inline !important;
+    background-image: linear-gradient(transparent 62%, rgba(140, 123, 117, 0.28) 62%, rgba(140, 123, 117, 0.28) 94%, transparent 94%);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+}
+
+.dark .catalog-item.active {
+    color: #fff !important;
+}
+
+.dark .catalog-item.active > span {
+    background-image: linear-gradient(transparent 62%, rgba(255, 255, 255, 0.22) 62%, rgba(255, 255, 255, 0.22) 94%, transparent 94%);
 }
 
 /* ==========================================================================
