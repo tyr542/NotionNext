@@ -60,7 +60,8 @@ describe('recordMapForProps', () => {
     expect(result.collection_view['view-1'].value).toEqual({
       id: 'view-1'
     })
-    expect(result.notion_user).toBeUndefined()
+    // react-notion-x 會直接讀這個欄位，空的也要留著
+    expect(result.notion_user).toEqual({})
   })
 
   it('drops heavy notice block maps while keeping lightweight preview fields', () => {

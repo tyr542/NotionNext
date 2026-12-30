@@ -89,7 +89,8 @@ export async function getStaticProps(req) {
       }
       post.blockMap = pruneRecordMapForPost(
         await getPostBlocks(post.id, 'slug', POST_PREVIEW_LINES),
-        post.id
+        post.id,
+        props.NOTION_CONFIG
       )
     }
   }

@@ -159,6 +159,32 @@ describe('resolvePostProps', () => {
     expect(props.latestPosts[0]).not.toHaveProperty('toc')
   })
 
+  it('keeps scheduled posts out of the latest and navigation lists', async () => {
+    mockPageIds = ['published-1', ...Array(7).fill('scheduled-1')]
+    mockPagePropsById['scheduled-1'] = {
+      ...mockPagePropsById['published-1'],
+      id: 'scheduled-1',
+      title: 'Scheduled post',
+      slug: 'guides/scheduled-post',
+      date: { start_date: '2999-01-01' }
+    }
+    const { siteConfig } = await import('@/lib/config')
+    siteConfig.mockImplementation((key, defaultValue) =>
+      key === 'POST_SCHEDULE_PUBLISH' ? true : defaultValue
+    )
+
+    const { fetchGlobalAllData } = await import('@/lib/db/SiteDataApi')
+    const props = await fetchGlobalAllData({ from: 'test-scheduled' })
+    // 再多排程文章，也不能把已發布的擠出最新文章
+    siteConfig.mockImplementation((key, defaultValue) => defaultValue)
+
+    const slugs = list => list.map(post => post.slug)
+    expect(slugs(props.latestPosts)).toEqual(['guides/published-post'])
+    expect(slugs(props.allNavPages)).toEqual(['guides/published-post'])
+    expect(slugs(props.allPages)).toEqual(['guides/published-post'])
+    expect(props.postCount).toBe(1)
+  })
+
   it('omits hidden notice from global public page props', async () => {
     mockPageIds = ['published-1', 'hidden-notice']
     mockPagePropsById['hidden-notice'] = {
@@ -183,6 +209,28 @@ describe('resolvePostProps', () => {
     expect(props.notice).toBeNull()
   })
 
+  it('does not carry drafts along with the published notice', async () => {
+    mockPageIds = ['published-1', 'published-notice']
+    mockPagePropsById['published-notice'] = {
+      ...mockPagePropsById['published-1'],
+      id: 'published-notice',
+      type: 'Notice',
+      slug: 'published-notice'
+    }
+    const { fetchNotionPageBlocks } = await import('@/lib/db/notion/getPostBlocks')
+    fetchNotionPageBlocks.mockImplementationOnce(async id => ({
+      block: {
+        [id]: { value: { id, type: 'page', content: [] } },
+        draft: { value: { id: 'draft', type: 'page' } }
+      }
+    }))
+
+    const { fetchGlobalAllData } = await import('@/lib/db/SiteDataApi')
+    const props = await fetchGlobalAllData({ from: 'test-notice-drafts' })
+
+    expect(Object.keys(props.notice.blockMap.block)).toEqual(['published-notice'])
+  })
+
   it('keeps explicitly published notice render data in global site data', async () => {
     mockPageIds = ['published-1', 'published-notice']
     mockPagePropsById['published-notice'] = {
@@ -202,7 +250,7 @@ describe('resolvePostProps', () => {
     })
 
     expect(props.notice?.title).toBe('Published notice')
-    expect(props.notice?.blockMap).toEqual({
+    expect(props.notice?.blockMap).toMatchObject({
       block: {
         'published-notice': {
           value: {
