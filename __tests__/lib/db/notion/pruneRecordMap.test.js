@@ -1,3 +1,10 @@
+jest.mock('@/lib/config', () => ({
+  siteConfig: jest.fn(
+    (key, defaultValue, extendConfig) =>
+      extendConfig?.[key] ?? (key === 'POST_SCHEDULE_PUBLISH' ? true : defaultValue)
+  )
+}))
+
 import { pruneRecordMapForPost } from '@/lib/db/notion/pruneRecordMap'
 
 const uuid = n => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`
@@ -64,7 +71,7 @@ describe('pruneRecordMapForPost', () => {
     expect(result.collection_query).toEqual({})
     expect(result.signed_urls).toEqual({ [TEXT]: 'https://signed/post' })
     expect(result.team).toBeUndefined()
-    expect(result.notion_user).toBeUndefined()
+    expect(result.notion_user).toEqual({})
     expect(result.__version__).toBe(3)
 
     const output = JSON.stringify(result)
@@ -282,6 +289,183 @@ describe('pruneRecordMapForPost', () => {
     expect(result.block[DRAFT].value.content).toEqual([image])
     expect(result.block[image]).toBeDefined()
     expect(result.block[DRAFT_TEXT]).toBeUndefined()
+  })
+
+  it('renders nothing instead of crashing when a mentioned user is unknown', () => {
+    const recordMap = createRecordMap()
+    recordMap.block[TEXT].value.properties.title = [['‣', [['u', uuid(80)]]]]
+
+    const result = pruneRecordMapForPost(recordMap, POST)
+
+    expect(result.notion_user[uuid(80)]).toBeUndefined()
+    expect(result.notion_user).toEqual({})
+  })
+
+  it('sends only the name and photo of a mentioned user', () => {
+    const recordMap = createRecordMap()
+    recordMap.block[TEXT].value.properties.title = [['‣', [['u', USER]]]]
+    Object.assign(recordMap.notion_user[USER].value, {
+      given_name: '煎餃',
+      profile_photo: 'https://photo'
+    })
+
+    const result = pruneRecordMapForPost(recordMap, POST)
+
+    expect(result.notion_user[USER].value).toEqual({
+      id: USER,
+      given_name: '煎餃',
+      profile_photo: 'https://photo'
+    })
+  })
+
+  it('skips mentioned pages that Notion returns without access', () => {
+    const recordMap = createRecordMap({
+      extraBlocks: { [uuid(81)]: record({ role: 'none' }) }
+    })
+    recordMap.block[TEXT].value.properties.title = [['‣', [['p', uuid(81)]]]]
+
+    const result = pruneRecordMapForPost(recordMap, POST)
+
+    // Next 建置時不接受 undefined，轉成 JSON 前後要一模一樣
+    expect(result.block[uuid(81)]).toBeUndefined()
+    expect(JSON.parse(JSON.stringify(result))).toStrictEqual(result)
+  })
+
+  describe('with the blog database', () => {
+    const [BLOG_DB, SERIES_DB, ROW] = [uuid(90), uuid(91), uuid(92)]
+    const PAST = '2020-01-01'
+    const FUTURE = '2999-01-01'
+    const blogPost = (id, title, status, extra = {}) =>
+      record({
+        id,
+        type: 'page',
+        parent_id: BLOG_DB,
+        parent_table: 'collection',
+        properties: {
+          title: [[title]],
+          st: [[status]],
+          pw: [['secret-pw']],
+          ...extra
+        }
+      })
+    const dateOf = start => [['‣', [['d', { type: 'date', start_date: start }]]]]
+
+    /** 文章或子頁面裡嵌一個資料庫，rows 是資料庫的列 */
+    const embed = ({ root, db, rows, extraBlocks = {} }) => ({
+      block: {
+        [POST]: record({ id: POST, type: 'page', content: [DB_BLOCK], ...root }),
+        [DB_BLOCK]: record({
+          id: DB_BLOCK,
+          type: 'collection_view',
+          collection_id: db,
+          view_ids: [VIEW]
+        }),
+        ...rows,
+        ...extraBlocks
+      },
+      collection: {
+        [BLOG_DB]: record({
+          id: BLOG_DB,
+          schema: {
+            title: { name: 'title' },
+            st: { name: 'status' },
+            ty: { name: 'type' },
+            sl: { name: 'slug' },
+            da: { name: 'date' },
+            pw: { name: 'password' }
+          }
+        }),
+        [SERIES_DB]: record({
+          id: SERIES_DB,
+          schema: { title: { name: '名稱' }, rel: { name: '文章' } }
+        })
+      },
+      collection_view: { [VIEW]: record({ id: VIEW, type: 'table' }) },
+      collection_query: {
+        [db]: { [VIEW]: { collection_group_results: { blockIds: Object.keys(rows) } } }
+      }
+    })
+
+    const rows = {
+      [uuid(93)]: blogPost(uuid(93), '已發布', 'Published', { da: dateOf(PAST) }),
+      [uuid(94)]: blogPost(uuid(94), '草稿', 'Draft'),
+      [uuid(95)]: blogPost(uuid(95), '隱藏', 'Invisible'),
+      [uuid(96)]: blogPost(uuid(96), '排程', 'Published', { da: dateOf(FUTURE) })
+    }
+
+    it.each([
+      ['a sibling post', { parent_id: BLOG_DB }],
+      ['a child page of a post', { parent_id: uuid(97), parent_table: 'block' }]
+    ])('hides drafts, hidden and scheduled posts when embedded in %s', (_, root) => {
+      const result = pruneRecordMapForPost(
+        embed({ root, db: BLOG_DB, rows }),
+        POST
+      )
+
+      expect(
+        result.collection_query[BLOG_DB][VIEW].collection_group_results.blockIds
+      ).toEqual([uuid(93)])
+      const output = JSON.stringify(result)
+      for (const leaked of ['草稿', '隱藏', '排程', 'secret-pw']) {
+        expect(output).not.toContain(leaked)
+      }
+      expect(output).toContain('已發布')
+    })
+
+    it('follows the schedule switch from the Notion config', () => {
+      const result = pruneRecordMapForPost(
+        embed({ root: {}, db: BLOG_DB, rows }),
+        POST,
+        { POST_SCHEDULE_PUBLISH: false }
+      )
+      expect(result.block[uuid(96)]).toBeDefined()
+      expect(result.block[uuid(94)]).toBeUndefined()
+    })
+
+    it('keeps titles of published posts related from another database', () => {
+      const relation = Object.keys(rows).map(id => ['‣', [['p', id]]])
+      const result = pruneRecordMapForPost(
+        embed({
+          root: { parent_id: BLOG_DB },
+          db: SERIES_DB,
+          rows: {
+            [ROW]: record({
+              id: ROW,
+              type: 'page',
+              parent_id: SERIES_DB,
+              parent_table: 'collection',
+              properties: { title: [['系列']], rel: relation }
+            })
+          },
+          extraBlocks: rows
+        }),
+        POST
+      )
+
+      expect(result.block[ROW]).toBeDefined()
+      expect(result.block[uuid(93)].value.properties).toEqual({ title: [['已發布']] })
+      for (const id of [uuid(94), uuid(95), uuid(96)]) {
+        expect(result.block[id]).toBeUndefined()
+      }
+    })
+
+    it('never sends the password of the post itself', () => {
+      const own = blogPost(POST, '加密文章', 'Published').value
+      const plain = pruneRecordMapForPost({ block: { [POST]: record(own) } }, POST)
+      expect(plain.block[POST].value.properties).toEqual({ title: [['加密文章']] })
+
+      // 自己也是內嵌資料庫的一列時，其他欄位要留給表格顯示
+      const listed = pruneRecordMapForPost(
+        embed({
+          root: {},
+          db: BLOG_DB,
+          rows: { [POST]: record({ ...own, content: [DB_BLOCK] }) }
+        }),
+        POST
+      )
+      expect(listed.block[POST].value.properties.st).toEqual([['Published']])
+      expect(JSON.stringify(listed)).not.toContain('secret-pw')
+    })
   })
 
   it('starts from the first block when the post id is not in the map', () => {

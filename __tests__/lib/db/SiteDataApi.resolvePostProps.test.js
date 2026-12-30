@@ -159,6 +159,29 @@ describe('resolvePostProps', () => {
     expect(props.latestPosts[0]).not.toHaveProperty('toc')
   })
 
+  it('keeps scheduled posts out of the latest and navigation lists', async () => {
+    mockPageIds = ['published-1', 'scheduled-1']
+    mockPagePropsById['scheduled-1'] = {
+      ...mockPagePropsById['published-1'],
+      id: 'scheduled-1',
+      title: 'Scheduled post',
+      slug: 'guides/scheduled-post',
+      date: { start_date: '2999-01-01' }
+    }
+    const { siteConfig } = await import('@/lib/config')
+    siteConfig.mockImplementation((key, defaultValue) =>
+      key === 'POST_SCHEDULE_PUBLISH' ? true : defaultValue
+    )
+
+    const { fetchGlobalAllData } = await import('@/lib/db/SiteDataApi')
+    const props = await fetchGlobalAllData({ from: 'test-scheduled' })
+    siteConfig.mockImplementation((key, defaultValue) => defaultValue)
+
+    const slugs = list => list.map(post => post.slug)
+    expect(slugs(props.latestPosts)).toEqual(['guides/published-post'])
+    expect(slugs(props.allNavPages)).toEqual(['guides/published-post'])
+  })
+
   it('omits hidden notice from global public page props', async () => {
     mockPageIds = ['published-1', 'hidden-notice']
     mockPagePropsById['hidden-notice'] = {

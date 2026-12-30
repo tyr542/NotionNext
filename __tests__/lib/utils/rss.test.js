@@ -6,6 +6,13 @@ jest.mock('fs', () => ({
   writeFileSync: jest.fn()
 }))
 
+jest.mock('@/lib/config', () => ({
+  siteConfig: jest.fn(
+    (key, defaultValue, extendConfig) =>
+      extendConfig?.[key] ?? (key === 'POST_SCHEDULE_PUBLISH' ? true : defaultValue)
+  )
+}))
+
 jest.mock('@/lib/db/SiteDataApi', () => ({
   getPostBlocks: jest.fn()
 }))
@@ -23,6 +30,7 @@ jest.mock('@/lib/plugins/mailEncrypt', () => ({
 }))
 
 import fs from 'fs'
+import ReactDOMServer from 'react-dom/server'
 import { getPostBlocks } from '@/lib/db/SiteDataApi'
 import { generateRss } from '@/lib/utils/rss'
 
@@ -74,6 +82,20 @@ describe('generateRss', () => {
 
     expect(getPostBlocks).toHaveBeenCalledTimes(1)
     expect(fs.writeFileSync).toHaveBeenCalledTimes(3)
+  })
+
+  it('filters unrelated blocks such as drafts before rendering', async () => {
+    getPostBlocks.mockResolvedValue({
+      block: {
+        'post-1': { value: { id: 'post-1', type: 'page', content: [] } },
+        draft: { value: { id: 'draft', type: 'page' } }
+      }
+    })
+
+    await generateRss(createProps())
+
+    const { post } = ReactDOMServer.renderToString.mock.calls[0][0].props
+    expect(Object.keys(post.blockMap.block)).toEqual(['post-1'])
   })
 
   it('does not attach feed block maps back to latest post props', async () => {
