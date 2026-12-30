@@ -444,8 +444,9 @@ describe('pruneRecordMapForPost', () => {
 
       expect(result.block[ROW]).toBeDefined()
       expect(result.block[uuid(93)].value.properties).toEqual({ title: [['已發布']] })
+      // 連編號都不能留，不然可以拿編號去開還沒公開的文章
       for (const id of [uuid(94), uuid(95), uuid(96)]) {
-        expect(result.block[id]).toBeUndefined()
+        expect(JSON.stringify(result)).not.toContain(id)
       }
     })
 

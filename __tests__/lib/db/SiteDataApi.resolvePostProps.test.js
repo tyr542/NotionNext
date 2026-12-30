@@ -160,7 +160,7 @@ describe('resolvePostProps', () => {
   })
 
   it('keeps scheduled posts out of the latest and navigation lists', async () => {
-    mockPageIds = ['published-1', 'scheduled-1']
+    mockPageIds = ['published-1', ...Array(7).fill('scheduled-1')]
     mockPagePropsById['scheduled-1'] = {
       ...mockPagePropsById['published-1'],
       id: 'scheduled-1',
@@ -175,11 +175,14 @@ describe('resolvePostProps', () => {
 
     const { fetchGlobalAllData } = await import('@/lib/db/SiteDataApi')
     const props = await fetchGlobalAllData({ from: 'test-scheduled' })
+    // 再多排程文章，也不能把已發布的擠出最新文章
     siteConfig.mockImplementation((key, defaultValue) => defaultValue)
 
     const slugs = list => list.map(post => post.slug)
     expect(slugs(props.latestPosts)).toEqual(['guides/published-post'])
     expect(slugs(props.allNavPages)).toEqual(['guides/published-post'])
+    expect(slugs(props.allPages)).toEqual(['guides/published-post'])
+    expect(props.postCount).toBe(1)
   })
 
   it('omits hidden notice from global public page props', async () => {
