@@ -369,7 +369,7 @@ describe('pruneRecordMapForPost', () => {
           schema: {
             title: { name: 'title' },
             st: { name: 'status' },
-            ty: { name: 'type' },
+            ty: { name: 'type', type: 'select', options: [{ value: 'Post' }] },
             sl: { name: 'slug' },
             da: { name: 'date' },
             pw: { name: 'password' }
@@ -416,6 +416,15 @@ describe('pruneRecordMapForPost', () => {
         expect(output).not.toContain(leaked)
       }
       expect(output).toContain('已發布')
+    })
+
+    it('leaves an ordinary table alone even if its columns share the same names', () => {
+      const recordMap = embed({ root: { parent_id: uuid(97) }, db: BLOG_DB, rows })
+      recordMap.collection[BLOG_DB].value.schema.ty.options = [{ value: '任務' }]
+
+      const result = pruneRecordMapForPost(recordMap, POST)
+
+      expect(Object.keys(rows).every(id => result.block[id])).toBe(true)
     })
 
     it('follows the schedule switch from the Notion config', () => {
