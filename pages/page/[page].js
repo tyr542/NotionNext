@@ -2,6 +2,7 @@ import BLOG from '@/blog.config'
 import { assertNotionDataAvailable } from '@/lib/utils/postStaticProps'
 import { siteConfig } from '@/lib/config'
 import { fetchGlobalAllData, getPostBlocks } from '@/lib/db/SiteDataApi'
+import { pruneRecordMapForPost } from '@/lib/db/notion/pruneRecordMap'
 import {
   sanitizeListItemsForProps,
   sanitizeNonArticlePageProps
@@ -65,7 +66,10 @@ export async function getStaticProps({ params: { page }, locale, revalidateReaso
       if (post.password && post.password !== '') {
         continue
       }
-      post.blockMap = await getPostBlocks(post.id, 'slug', POST_PREVIEW_LINES)
+      post.blockMap = pruneRecordMapForPost(
+        await getPostBlocks(post.id, 'slug', POST_PREVIEW_LINES),
+        post.id
+      )
     }
   }
 
