@@ -418,9 +418,12 @@ describe('pruneRecordMapForPost', () => {
       expect(output).toContain('已發布')
     })
 
-    it('leaves an ordinary table alone even if its columns share the same names', () => {
+    it.each([
+      ['a select without posts', { type: 'select', options: [{ value: '任務' }] }],
+      ['plain text', { type: 'text' }]
+    ])('leaves an ordinary table alone when its type column is %s', (_, field) => {
       const recordMap = embed({ root: { parent_id: uuid(97) }, db: BLOG_DB, rows })
-      recordMap.collection[BLOG_DB].value.schema.ty.options = [{ value: '任務' }]
+      recordMap.collection[BLOG_DB].value.schema.ty = { name: 'type', ...field }
 
       const result = pruneRecordMapForPost(recordMap, POST)
 
