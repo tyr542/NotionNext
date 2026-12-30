@@ -338,35 +338,33 @@ const LayoutSlug = props => {
  * @param {*} props
  * @returns
  */
-const Layout404 = props => {
-  const router = useRouter()
-  const { locale } = useGlobal()
-  useEffect(() => {
-    // 延時3秒如果加載失敗就返回首頁
-    setTimeout(() => {
-      if (isBrowser) {
-        const article = document.querySelector('#article-wrapper #notion-article')
-        if (!article) {
-          router.push('/').then(() => {
-            // console.log('找不到頁面', router.asPath)
-          })
-        }
-      }
-    }, 3000)
-  })
+const Layout404 = () => {
+  // 停在這頁讓讀者自己選去哪，不自動跳回首頁
   return (
-    <>
-      <div className='text-black w-full h-screen text-center justify-center content-center items-center flex flex-col'>
-        <div className='dark:text-gray-200'>
-          <h2 className='inline-block border-r-2 border-gray-600 mr-2 px-3 py-2 align-top'>
-            404
-          </h2>
-          <div className='inline-block text-left h-32 leading-10 items-center'>
-            <h2 className='m-0 p-0'>{locale.COMMON.NOT_FOUND}</h2>
-          </div>
-        </div>
+    <div className='lost-page'>
+      <img
+        className='lost-page-image'
+        src='/images/gyoza-lost.webp'
+        width='820'
+        height='585'
+        alt='拿著地圖、站在路標旁邊迷路的煎餃'
+      />
+      <h1 className='lost-page-title'>煎餃迷路了，這裡沒有這一頁</h1>
+      <p className='lost-page-text'>
+        網址可能打錯，或文章搬家了。挑一條路走吧。
+      </p>
+      <div className='lost-page-links'>
+        <SmartLink href='/archive' className='lost-page-link is-primary'>
+          看所有文章
+        </SmartLink>
+        <SmartLink href='/search' className='lost-page-link'>
+          搜尋文章
+        </SmartLink>
+        <SmartLink href='/' className='lost-page-link'>
+          回首頁
+        </SmartLink>
       </div>
-    </>
+    </div>
   )
 }
 
