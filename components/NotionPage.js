@@ -1,4 +1,6 @@
+import NotionCode from '@/components/NotionCode'
 import NotionEmbed from '@/components/NotionEmbed'
+import NotionImage from '@/components/NotionImage'
 import { siteConfig } from '@/lib/config'
 import { compressImage, mapImgUrl } from '@/lib/db/notion/mapImage'
 import { isBrowser, loadExternalResource } from '@/lib/utils'
@@ -61,7 +63,11 @@ const NotionPage = ({ post, className }) => {
           mutation.type === 'attributes' &&
           mutation.attributeName === 'class'
         ) {
-          if (mutation.target.classList.contains('medium-zoom-image--opened')) {
+          // 有 data-zoom-src 的圖，放大時已經是大圖，不用再換一次
+          if (
+            mutation.target.classList.contains('medium-zoom-image--opened') &&
+            !mutation.target.hasAttribute('data-zoom-src')
+          ) {
             // 等待动画完成后替换为更高清的图像
             setTimeout(() => {
               // 获取该元素的 src 属性
@@ -132,12 +138,15 @@ const NotionPage = ({ post, className }) => {
         recordMap={post?.blockMap}
         mapPageUrl={mapPageUrl}
         mapImageUrl={mapImgUrl}
+        forceCustomImages
         components={{
-          Code,
+          // 程式碼與圖片不延後載入，爬蟲抓到的網頁才有內容
+          Code: NotionCode,
           Collection,
           // 直接引入不延後載入，分頁裡的表格才趕得上 wrapTablesForMobile
           Embed: NotionEmbed,
           Equation,
+          Image: NotionImage,
           Modal,
           Pdf,
           Tweet
@@ -145,7 +154,8 @@ const NotionPage = ({ post, className }) => {
       />
 
       <AdEmbed />
-      <PrismMac />
+      {/* 換文章就重跑一次，站內換頁過來的程式碼框才會有標題列與折疊 */}
+      <PrismMac key={post?.id} />
     </div>
   )
 }
@@ -292,24 +302,10 @@ function getMediumZoomMargin() {
   }
 }
 
-// 代码
-const Code = dynamic(
-  () =>
-    import('react-notion-x/build/third-party/code').then(m => {
-      return m.Code
-    }),
-  { ssr: false }
-)
-
-// 公式
+// 公式：伺服器端就算好，爬蟲才看得到；分開打包，沒有公式的文章不會載入 KaTeX
 const Equation = dynamic(
-  () =>
-    import('@/components/Equation').then(async m => {
-      // 化学方程式
-      await import('@/lib/plugins/mhchem')
-      return m.Equation
-    }),
-  { ssr: false }
+  () => import('@/components/Equation').then(m => m.Equation),
+  { ssr: true }
 )
 
 // 原版文档

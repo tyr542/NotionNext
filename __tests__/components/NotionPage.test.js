@@ -10,6 +10,8 @@ jest.mock('@fisch0920/medium-zoom', () =>
   }))
 )
 
+jest.mock('notion-utils', () => ({}))
+
 jest.mock('react-notion-x', () => ({
   NotionRenderer: () => null
 }))

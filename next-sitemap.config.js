@@ -11,14 +11,14 @@ module.exports = {
   sitemapSize: 7000,
   robotsTxtOptions: {
     policies: [
-      { userAgent: '*', allow: '/', disallow: ['/api/', '/_next/', '/admin/', '/private/'] },
+      { userAgent: '*', allow: ['/', '/api/image'], disallow: ['/api/', '/_next/', '/admin/', '/private/'] },
       { userAgent: 'Googlebot', allow: '/' },
       { userAgent: 'Bingbot', allow: '/' },
-      { userAgent: 'GPTBot', allow: '/', disallow: ['/api/', '/_next/', '/admin/', '/private/'] },
-      { userAgent: 'ClaudeBot', allow: '/', disallow: ['/api/', '/_next/', '/admin/', '/private/'] },
+      { userAgent: 'GPTBot', allow: ['/', '/api/image'], disallow: ['/api/', '/_next/', '/admin/', '/private/'] },
+      { userAgent: 'ClaudeBot', allow: ['/', '/api/image'], disallow: ['/api/', '/_next/', '/admin/', '/private/'] },
       { userAgent: 'PerplexityBot', allow: '/' },
       { userAgent: 'Amazonbot', disallow: '/' },
-      { userAgent: 'Google-Extended', allow: '/', disallow: ['/api/', '/_next/', '/admin/', '/private/'] }
+      { userAgent: 'Google-Extended', allow: ['/', '/api/image'], disallow: ['/api/', '/_next/', '/admin/', '/private/'] }
     ],
     additionalSitemaps: [
       `${BLOG.LINK}/rss/feed.xml`
