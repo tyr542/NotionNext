@@ -79,6 +79,8 @@ export default function NotionImage({ src, alt, className, style, onLoad }) {
       sizes={sources?.sizes}
       srcSet={sources?.srcSet}
       src={sources?.src || src}
+      // 點圖放大用：有寫這個，大圖載入失敗時放大套件會退回原圖，不會卡在遮罩
+      data-zoom-src={sources?.src}
     />
   )
 }

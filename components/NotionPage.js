@@ -63,7 +63,11 @@ const NotionPage = ({ post, className }) => {
           mutation.type === 'attributes' &&
           mutation.attributeName === 'class'
         ) {
-          if (mutation.target.classList.contains('medium-zoom-image--opened')) {
+          // 有 data-zoom-src 的圖，放大時已經是大圖，不用再換一次
+          if (
+            mutation.target.classList.contains('medium-zoom-image--opened') &&
+            !mutation.target.hasAttribute('data-zoom-src')
+          ) {
             // 等待动画完成后替换为更高清的图像
             setTimeout(() => {
               // 获取该元素的 src 属性

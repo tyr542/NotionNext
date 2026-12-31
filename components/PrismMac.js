@@ -50,16 +50,24 @@ const PrismMac = () => {
       prismThemeLightPath,
       prismThemePrefixPath
     )
+    // 換頁或切換深淺色會重跑：舊的監看要收掉，還沒載完的初始化也不要再做
+    let cancelled = false
+    const observers = []
     // 折叠代码
     loadExternalResource(prismjsAutoLoader, 'js').then(url => {
+      if (cancelled) return
       if (window?.Prism?.plugins?.autoloader) {
         window.Prism.plugins.autoloader.languages_path = prismjsPath
       }
 
-      renderPrismMac(codeLineNumbers)
-      renderMermaid(mermaidCDN)
+      observers.push(renderPrismMac(codeLineNumbers), renderMermaid(mermaidCDN))
       renderCollapseCode(codeCollapse, codeCollapseExpandDefault)
     })
+
+    return () => {
+      cancelled = true
+      observers.forEach(observer => observer?.disconnect())
+    }
   }, [router, isDarkMode])
 
   return <></>
@@ -168,7 +176,8 @@ const renderMermaid = mermaidCDN => {
         if (chart && !m.target.querySelector('.mermaid')) {
           const mermaidChart = document.createElement('pre')
           mermaidChart.className = 'mermaid'
-          mermaidChart.innerHTML = chart
+          // 純文字寫入，程式碼框裡的 HTML 才不會被執行
+          mermaidChart.textContent = chart
           m.target.appendChild(mermaidChart)
         }
 
@@ -198,6 +207,7 @@ const renderMermaid = mermaidCDN => {
       subtree: true
     })
   }
+  return observer
 }
 
 function renderPrismMac(codeLineNumbers) {
@@ -228,7 +238,7 @@ function renderPrismMac(codeLineNumbers) {
   if (codeToolBars) {
     Array.from(codeToolBars).forEach(item => {
       const existPreMac = item.getElementsByClassName('pre-mac')
-      if (existPreMac.length < codeToolBars.length) {
+      if (existPreMac.length === 0) {
         const preMac = document.createElement('div')
         preMac.classList.add('pre-mac')
         preMac.innerHTML = '<span></span><span></span><span></span>'
@@ -239,7 +249,7 @@ function renderPrismMac(codeLineNumbers) {
 
   // 折叠代码行号bug
   if (codeLineNumbers) {
-    fixCodeLineStyle()
+    return fixCodeLineStyle()
   }
 }
 
@@ -258,16 +268,17 @@ const fixCodeLineStyle = () => {
       }
     }
   })
-  observer.observe(document.querySelector('#notion-article'), {
-    attributes: true,
-    subtree: true
-  })
+  const article = document.querySelector('#notion-article')
+  if (article) {
+    observer.observe(article, { attributes: true, subtree: true })
+  }
   setTimeout(() => {
     const preCodes = document.querySelectorAll('pre.notion-code')
     for (const preCode of preCodes) {
       Prism.plugins.lineNumbers.resize(preCode)
     }
   }, 10)
+  return observer
 }
 
 export default PrismMac

@@ -32,6 +32,8 @@ describe('NotionImage', () => {
     )
     expect(img.getAttribute('srcset')).not.toContain('width=321')
     expect(img.getAttribute('sizes')).toContain('800px')
+    // 點圖放大用這張，載入失敗才退得回原圖
+    expect(img.getAttribute('data-zoom-src')).toBe(img.getAttribute('src'))
     // 維持直連 Notion，不繞圖片代理
     expect(img.getAttribute('src')).toMatch(/^https:\/\/www\.notion\.so\/image\//)
   })
@@ -52,6 +54,7 @@ describe('NotionImage', () => {
       const img = container.querySelector('img')
       expect(img.getAttribute('src')).toBe(src)
       expect(img.hasAttribute('srcset')).toBe(false)
+      expect(img.hasAttribute('data-zoom-src')).toBe(false)
       unmount()
     }
     expect(buildContentSources('/relative.png')).toBeNull()
