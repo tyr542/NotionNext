@@ -21,7 +21,7 @@
     --marker: #f5ebc4;         /* 螢光筆：連結滑過用 */
     --rule: #e2dfda;           /* 細分隔線 */
     --accent-ink: #7d6c66;     /* 灰褐色加深一階，白字放上去、或直接當文字都看得清楚 */
-    --accent-wash: #e9e1dd;    /* 灰褐色的淡底，小標那一筆用 */
+    --accent-wash: #ecd5c5;    /* 奶茶色，小標字底下那一筆用 */
 }
 
 /* 手機標題用系統內建字體，不下載 Noto Serif TC（約 1.3 MB）；斷點要跟 _document.js 的 media 一致 */
@@ -269,11 +269,15 @@ a:hover, .notion-link:hover {
     margin: 1.4rem 0 !important;
 }
 
-/* 分隔線或上一層標題已經隔開了，下一個標題不用再推一次 */
-#article-wrapper .notion-page > .notion-hr + .notion-h2,
-#article-wrapper .notion-page > .notion-hr + .notion-h3 {
-    margin-top: 1.1rem !important;
+/* 後面緊接著標題的分隔線不畫：標題本身加上留白就分得開，畫了等於隔兩次 */
+#article-wrapper .notion-page > .notion-hr:has(+ .notion-h) {
+    display: none !important;
 }
+
+#article-wrapper .notion-page > .notion-hr + .notion-h2 {
+    margin-top: 3.2rem !important;
+}
+
 
 #article-wrapper .notion-page > .notion-h2 + .notion-h3 {
     margin-top: 1rem !important;
@@ -997,7 +1001,7 @@ html body .archive-year-group .section-heading .section-heading-label {
     overflow-wrap: break-word !important;
 }
 
-/* --- 區塊小標（最新更新、目錄、相關文章、公告、分類、標籤共用）：灰褐宋體畫一筆同色淡底 --- */
+/* --- 區塊小標（最新更新、目錄、相關文章、公告、分類、標籤共用）：墨色宋體，字底下墊一筆奶茶色 --- */
 .latest-updates-heading,
 .section-heading {
     display: block !important;
@@ -1014,8 +1018,8 @@ html body .section-heading .section-heading-label {
     font-weight: 700 !important;
     line-height: 1.6 !important;
     letter-spacing: 0.06em;
-    color: var(--accent-ink) !important;
-    background: linear-gradient(transparent 58%, var(--accent-wash) 58%, var(--accent-wash) 92%, transparent 92%) !important;
+    color: var(--text-ink) !important;
+    background: linear-gradient(transparent 62%, var(--accent-wash) 62%, var(--accent-wash) 96%, transparent 96%) !important;
 }
 
 /* 深色時只有側欄卡片是深底，文章區一律是紙底 */
@@ -2063,10 +2067,6 @@ html.dark .notion-inline-code {
     grid-column: 1 / -1;
 }
 
-.reward-card-option + .reward-card-option {
-    border-left: 1px solid var(--rule);
-}
-
 .reward-card-name {
     font: 700 1.08rem/1.6 var(--font-serif);
     color: var(--text-ink);
@@ -2119,17 +2119,11 @@ html.dark .notion-inline-code {
 
     .reward-card-options {
         grid-template-columns: 1fr;
-        gap: 1.5rem;
+        gap: 2rem;
     }
 
     .reward-card-option {
         padding: 0 0.4rem;
-    }
-
-    .reward-card-option + .reward-card-option {
-        padding-top: 1.5rem;
-        border-left: 0;
-        border-top: 1px solid var(--rule);
     }
 }
 
