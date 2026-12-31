@@ -16,9 +16,9 @@ const BLOG = {
   APPEARANCE_DARK_TIME: process.env.NEXT_PUBLIC_APPEARANCE_DARK_TIME || [18, 6], // 夜间模式起至时间，false时关闭根据时间自动切换夜间模式
 
   AUTHOR: process.env.NEXT_PUBLIC_AUTHOR || '閃電煎餃', // 您的昵称 例如 tangly1024
-  BIO: process.env.NEXT_PUBLIC_BIO || '一個非本科文組生的 AI 自學筆記。用 n8n、Claude 與 Notion 打造自動化工作流，分享提早下班的數位食譜。', // 作者简介
+  BIO: process.env.NEXT_PUBLIC_BIO || '喜歡搓酷東西、做影片，也喜歡想東想西的文組生。這裡是我的 AI 實驗筆記，試過好吃的才端上桌。', // 作者简介
   LINK: process.env.NEXT_PUBLIC_LINK || 'https://gyozalab.com', // 网站地址
-  KEYWORDS: process.env.NEXT_PUBLIC_KEYWORD || 'n8n 自動化工作流, Vibe Coding, AI Agent, AI 自學筆記, Notion, No-code, Claude, 煎餃的調味實驗室', // 网站关键词 英文逗号隔开
+  KEYWORDS: process.env.NEXT_PUBLIC_KEYWORD || 'Vibe Coding, AI Agent, AI 自學筆記, No-code, Claude, 煎餃的調味實驗室', // 网站关键词 英文逗号隔开
   BLOG_FAVICON: process.env.NEXT_PUBLIC_FAVICON || '/favicon.svg', // blog favicon 配置, 默认使用 /public/favicon.ico，支持在线图片，如 https://img.imesong.com/favicon.png
   BEI_AN: process.env.NEXT_PUBLIC_BEI_AN || '', // 备案号 闽ICP备XXXXXX
   BEI_AN_LINK: process.env.NEXT_PUBLIC_BEI_AN_LINK || '', // 备案查询链接，如果用了萌备等备案请在这里填写
