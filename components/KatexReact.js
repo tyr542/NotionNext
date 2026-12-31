@@ -1,5 +1,8 @@
 import KaTeX from 'katex'
-import { memo, useEffect, useState } from 'react'
+import { memo, useMemo } from 'react'
+
+const escapeHtml = text =>
+  String(text).replace(/[&<>"]/g, char => `&#${char.charCodeAt(0)};`)
 
 /**
  * 数学公式
@@ -18,9 +21,9 @@ const TeX = ({
 }) => {
   const Component = asComponent || (block ? 'div' : 'span')
   const content = (children ?? math)
-  const [state, setState] = useState({ innerHtml: '' })
 
-  useEffect(() => {
+  // 直接在算畫面時產生，伺服器輸出的 HTML 才有公式
+  const state = useMemo(() => {
     try {
       const innerHtml = KaTeX.renderToString(content, {
         displayMode: true,
@@ -29,17 +32,15 @@ const TeX = ({
         ...settings
       })
 
-      setState({ innerHtml })
+      return { innerHtml }
     } catch (error) {
       if (error instanceof KaTeX.ParseError || error instanceof TypeError) {
         if (renderError) {
-          setState({ errorElement: renderError(error) })
-        } else {
-          setState({ innerHtml: error.message })
+          return { errorElement: renderError(error) }
         }
-      } else {
-        throw error
+        return { innerHtml: escapeHtml(error.message) }
       }
+      throw error
     }
   }, [block, content, errorColor, renderError, settings])
 
