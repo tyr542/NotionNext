@@ -1822,8 +1822,8 @@ html.dark .notion-inline-code {
    15. Callout 提示框樣式
    ========================================================================== */
 /* 15.1 一般 callout 的框 / grid / icon 並排版式。
-   .changelog-callout 是「一般 callout + 標題宋體」的強化版，沿用此框、只覆蓋差異，故不排除；
-   .tldr-callout 是完全不同的版式（無框、雙線、隱藏 icon），故排除，避免互相汙染。 */
+   有用途的 callout（問答、提示、來源等）由 lib/utils/markCallouts.js 貼 class，在 15.9、15.10 覆蓋；
+   .tldr-callout 是完全不同的版式，故排除，避免互相汙染。 */
 #article-wrapper .notion-callout:not(.tldr-callout) {
     display: grid !important;
     grid-template-columns: 1.5rem minmax(0, 1fr) !important;
@@ -1924,138 +1924,6 @@ html.dark .notion-inline-code {
 
 
 /* ==========================================================================
-   15.6 TL;DR / 核心結論區塊
-   觸發：文章 H1 下、第一個 H2 前的 💡 callout（由 useAdjustStyle 標記 .tldr-callout）
-   ========================================================================== */
-/* 方案 B：雜誌雙線（無底色，上下兩條 accent 線夾住，宋體小標） */
-#article-wrapper .notion-callout.tldr-callout {
-    display: block !important;
-    margin: 0.6rem 0 1.7rem 0 !important;
-    padding: 0.75rem 0 0.5rem !important;
-    border: none !important;
-    border-top: 2px solid var(--color-accent) !important;
-    border-bottom: 2px solid var(--color-accent) !important;
-    border-radius: 0 !important;
-    background: transparent !important;
-    box-shadow: none !important;
-}
-
-#article-wrapper .notion-callout.tldr-callout::before {
-    content: "核心結論";
-    display: block;
-    margin-bottom: 0;
-    font-family: var(--font-serif);
-    font-size: 0.82rem;
-    font-weight: 700;
-    letter-spacing: 0.2em;
-    color: var(--color-accent);
-}
-
-/* TL;DR 用文字小標識別，隱藏原本的 🎯 icon */
-#article-wrapper .notion-callout.tldr-callout .notion-page-icon {
-    display: none !important;
-}
-
-#article-wrapper .notion-callout.tldr-callout .notion-callout-text {
-    margin: 0 !important;
-    font-size: 1rem !important;
-    line-height: 1.78 !important;
-    color: var(--text-ink) !important;
-}
-#article-wrapper .notion-callout.tldr-callout .notion-callout-text > :first-child {
-    margin-top: 0 !important;
-}
-
-@media (max-width: 640px) {
-    #article-wrapper .notion-callout.tldr-callout::before {
-        letter-spacing: 0.15em !important;
-    }
-}
-
-
-/* ==========================================================================
-   15.7 更新日誌 (.changelog-callout)
-   觸發：icon 為 📝 的 callout（由 useAdjustStyle 標記 + 包 <details> 摺疊）
-   方案 E：摺疊標籤 — 預設收合只顯示標題行，展開後小字緊湊排列
-   ========================================================================== */
-#article-wrapper .notion-callout.changelog-callout {
-    background-color: rgba(140, 123, 117, 0.03) !important;
-    padding: 0.5rem 1.2rem 0.5rem 1rem !important;
-    align-items: center !important;
-}
-
-#article-wrapper .notion-callout.changelog-callout .notion-page-icon {
-    font-size: 0.8rem !important;
-    width: 1.2rem;
-    height: 1.2rem;
-    opacity: 0.6;
-    align-self: center !important;
-    transform: translateY(-5px) !important;
-}
-
-/* summary 標題行：殺掉所有瀏覽器預設三角形 */
-#article-wrapper .notion-callout.changelog-callout summary {
-    cursor: pointer;
-    list-style: none !important;
-    list-style-type: none !important;
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-}
-#article-wrapper .notion-callout.changelog-callout summary::-webkit-details-marker,
-#article-wrapper .notion-callout.changelog-callout summary::marker {
-    display: none !important;
-    content: "" !important;
-    font-size: 0 !important;
-}
-#article-wrapper .notion-callout.changelog-callout summary::after {
-    content: "▸";
-    font-size: 0.65rem;
-    color: rgba(140, 123, 117, 0.45);
-    transition: transform 0.2s ease;
-    flex-shrink: 0;
-}
-#article-wrapper .notion-callout.changelog-callout details[open] > summary::after {
-    transform: rotate(90deg);
-}
-#article-wrapper .notion-callout.changelog-callout summary .notion-text {
-    margin: 0 !important;
-    font-family: var(--font-serif) !important;
-    font-size: 0.82rem !important;
-    font-weight: 600 !important;
-    letter-spacing: 0.03em !important;
-    color: rgba(44, 44, 44, 0.72) !important;
-    line-height: 1.4 !important;
-}
-
-/* 展開後的內容 */
-#article-wrapper .notion-callout.changelog-callout details[open] {
-    padding-top: 0.3rem;
-}
-#article-wrapper .notion-callout.changelog-callout .notion-callout-text {
-    font-size: 0.78rem !important;
-    line-height: 1.45 !important;
-    color: rgba(44, 44, 44, 0.65) !important;
-}
-#article-wrapper .notion-callout.changelog-callout .notion-callout-text .notion-text,
-#article-wrapper .notion-callout.changelog-callout .notion-callout-text .notion-list,
-#article-wrapper .notion-callout.changelog-callout .notion-callout-text li {
-    font-size: 0.78rem !important;
-    line-height: 1.4 !important;
-}
-#article-wrapper .notion-callout.changelog-callout details > .notion-text {
-    margin-top: 0.15rem !important;
-    font-weight: 600;
-    color: rgba(44, 44, 44, 0.6) !important;
-}
-#article-wrapper .notion-callout.changelog-callout details > .notion-list {
-    margin-top: 0 !important;
-    margin-bottom: 0.1rem !important;
-    padding-left: 1.2rem !important;
-}
-
-
-/* ==========================================================================
    15.5 文章尾部間距（餵食煎餃 + 相關文章，原本空白太多砍半）
    ========================================================================== */
 .reward-card {
@@ -2149,6 +2017,449 @@ html.dark .notion-inline-code {
 @media (max-width: 640px) {
     #article-wrapper .notion-callout-text .notion-link-mention-provider {
         display: none;
+    }
+}
+
+/* ==========================================================================
+   15.9 核心結論 (.tldr-callout)：雙層直角『』，引言（第 14 節）用單層
+   class 都由 lib/utils/markCallouts.js 貼上
+   ========================================================================== */
+#article-wrapper .notion-callout.tldr-callout {
+    position: relative !important;
+    display: block !important;
+    margin: 1.4rem 0 2.4rem !important;
+    padding: 1.5rem 1.7rem 1.45rem !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+#article-wrapper .notion-callout.tldr-callout::before {
+    content: "核心結論";
+    display: block;
+    margin-bottom: 0.45rem;
+    font-family: var(--font-serif);
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    color: #6b5f5a;
+}
+
+/* 左上、右下各兩層：外層 2px，往內 6px 再一層 1px */
+#article-wrapper .notion-callout.tldr-callout::after {
+    --line: linear-gradient(var(--color-accent), var(--color-accent));
+    --outer: 2.4rem;
+    --inner: calc(2.4rem - 6px);
+    --far: calc(100% - 6px);
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+        var(--line) 0 0 / var(--outer) 2px,
+        var(--line) 0 0 / 2px var(--outer),
+        var(--line) 6px 6px / var(--inner) 1px,
+        var(--line) 6px 6px / 1px var(--inner),
+        var(--line) 100% 100% / var(--outer) 2px,
+        var(--line) 100% 100% / 2px var(--outer),
+        var(--line) var(--far) var(--far) / var(--inner) 1px,
+        var(--line) var(--far) var(--far) / 1px var(--inner);
+    background-repeat: no-repeat;
+}
+
+#article-wrapper .notion-callout.tldr-callout > .notion-page-icon-inline {
+    display: none !important;
+}
+
+#article-wrapper .notion-callout.tldr-callout .notion-callout-text {
+    margin: 0 !important;
+    font-size: 1.08rem !important;
+    line-height: 1.9 !important;
+}
+
+#article-wrapper .notion-callout.tldr-callout .notion-callout-text > .notion-text:first-child {
+    margin-top: 0 !important;
+}
+
+/* ==========================================================================
+   15.10 有用途的 callout：問答、提示、注意、來源、延伸閱讀、筆記地圖、更新日誌
+   ========================================================================== */
+#article-wrapper .callout-qa > .notion-page-icon-inline,
+#article-wrapper .callout-warn > .notion-page-icon-inline,
+#article-wrapper .callout-sources > .notion-page-icon-inline,
+#article-wrapper .callout-related > .notion-page-icon-inline,
+#article-wrapper .callout-log > .notion-page-icon-inline {
+    display: none !important;
+}
+
+/* --- 問與答：白紙小卡，問答各一枚小章，問句畫螢光筆 --- */
+#article-wrapper .notion-callout.callout-qa {
+    display: block !important;
+    margin: 1.5rem 0 !important;
+    padding: 1.15rem 1.5rem 1.25rem 4rem !important;
+    border: 0 !important;
+    border-radius: 6px !important;
+    background: #fff !important;
+    box-shadow:
+        0 1px 2px rgba(60, 50, 45, 0.07),
+        0 6px 18px -8px rgba(60, 50, 45, 0.16) !important;
+}
+
+#article-wrapper .callout-qa .notion-callout-text {
+    overflow: visible !important;
+}
+
+#article-wrapper .callout-qa .notion-callout-text > :nth-child(-n + 2) {
+    position: relative !important;
+    overflow: visible !important;
+}
+
+#article-wrapper .callout-qa .notion-callout-text > :first-child {
+    font-size: 1.05rem !important;
+}
+
+#article-wrapper .callout-qa .notion-callout-text > :nth-child(2) {
+    margin-top: 0.6rem !important;
+}
+
+#article-wrapper .callout-qa .notion-callout-text > :nth-child(-n + 2)::before {
+    position: absolute;
+    top: 0.14em;
+    left: -2.5rem;
+    box-sizing: border-box;
+    width: 1.65rem;
+    height: 1.65rem;
+    border: 1px solid #4a4a4a;
+    border-radius: 3px;
+    font: 600 0.86rem/1.55rem var(--font-serif);
+    letter-spacing: 0;
+    text-align: center;
+}
+
+#article-wrapper .callout-qa .notion-callout-text > :first-child::before {
+    content: "問";
+    background: #4a4a4a;
+    color: #fff;
+}
+
+#article-wrapper .callout-qa .notion-callout-text > :nth-child(2)::before {
+    content: "答";
+    color: #4a4a4a;
+}
+
+#article-wrapper .callout-qa .notion-callout-text > :first-child b {
+    padding: 0 0.1em;
+    background: linear-gradient(transparent 60%, #f5ebc4 60%, #f5ebc4 93%, transparent 93%);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+}
+
+/* --- 提示（淡黃底、燈泡）與注意（淡紅底、紅字小標） --- */
+#article-wrapper .notion-callout.callout-tip,
+#article-wrapper .notion-callout.callout-warn {
+    grid-template-columns: auto minmax(0, 1fr) !important;
+    column-gap: 0.4rem !important;
+    row-gap: 0.3rem !important;
+    align-items: center !important;
+    margin: 1.1rem 0 !important;
+    padding: 0.95rem 1.3rem 1.05rem !important;
+    border: 0 !important;
+    border-radius: 6px !important;
+    box-shadow: none !important;
+}
+
+#article-wrapper .notion-callout.callout-tip {
+    background: #fbf3d8 !important;
+}
+
+#article-wrapper .notion-callout.callout-warn {
+    background: #f6efec !important;
+}
+
+#article-wrapper .callout-tip::before,
+#article-wrapper .callout-warn::before {
+    font: 700 0.95rem/1.6 var(--font-serif);
+    letter-spacing: 0.12em;
+}
+
+#article-wrapper .callout-tip::before {
+    content: "提示";
+    grid-row: 1;
+    grid-column: 2;
+    color: #3a3a3a;
+}
+
+#article-wrapper .callout-warn::before {
+    content: "注意";
+    grid-row: 1;
+    grid-column: 1 / -1;
+    color: #a13d2d;
+}
+
+#article-wrapper .callout-tip > .notion-page-icon-inline {
+    grid-row: 1;
+    grid-column: 1;
+    display: flex;
+    margin: 0 !important;
+}
+
+#article-wrapper .notion-callout.callout-tip > .notion-callout-text,
+#article-wrapper .notion-callout.callout-warn > .notion-callout-text {
+    grid-row: 2;
+    grid-column: 1 / -1 !important;
+}
+
+/* --- 資料來源（站外 ↗）與延伸閱讀（站內 →）：一行一個連結 --- */
+#article-wrapper .notion-callout.callout-sources,
+#article-wrapper .notion-callout.callout-related {
+    display: block !important;
+    width: 100% !important;
+    margin: 1.8rem 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: none !important;
+    box-shadow: none !important;
+}
+
+#article-wrapper .callout-sources .notion-h {
+    display: block !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 0 0.55rem !important;
+    border-bottom: 1px solid #cfccc7 !important;
+    font-size: 1.05rem !important;
+}
+
+#article-wrapper .callout-sources .notion-callout-text > .notion-text {
+    margin: 0 !important;
+    border-bottom: 1px solid #e6e4df;
+}
+
+#article-wrapper .callout-sources .notion-callout-text > .notion-text:empty,
+#article-wrapper .callout-sources .notion-callout-text > .notion-blank {
+    display: none;
+}
+
+#article-wrapper .callout-sources .notion-link-mention {
+    display: block !important;
+}
+
+#article-wrapper .callout-sources .notion-link-mention-link {
+    display: grid !important;
+    grid-template-columns: 1.15rem minmax(0, 1fr) 1rem;
+    column-gap: 0.75rem;
+    align-items: start;
+    padding: 0.7rem 0;
+}
+
+#article-wrapper .callout-sources .notion-link-mention-icon,
+#article-wrapper .callout-sources .notion-link-mention-fallback {
+    grid-row: 1;
+    grid-column: 1;
+    margin-top: 0.22rem !important;
+}
+
+#article-wrapper .callout-sources .notion-link-mention-title {
+    grid-row: 1;
+    grid-column: 2;
+}
+
+#article-wrapper .callout-sources .notion-link-mention-provider {
+    display: block;
+    grid-row: 2;
+    grid-column: 2;
+    font-size: 0.82rem;
+}
+
+#article-wrapper .callout-sources .notion-link-mention-provider.is-repeated {
+    display: none;
+}
+
+#article-wrapper .callout-sources .notion-link-mention-link::after {
+    content: "↗";
+    grid-row: 1;
+    grid-column: 3;
+    font-size: 0.9rem;
+    color: #77706c;
+}
+
+#article-wrapper .callout-sources .notion-link-mention-link:hover .notion-link-mention-title {
+    background: linear-gradient(transparent 62%, #f3e6b3 62%);
+}
+
+#article-wrapper .callout-related::before {
+    content: "延伸閱讀";
+    display: block;
+    margin-bottom: 0.2rem;
+    font: 700 0.85rem/1.6 var(--font-serif);
+    letter-spacing: 0.14em;
+    color: #6b5f5a;
+}
+
+#article-wrapper .callout-related .notion-text-children {
+    margin: 0.35rem 0 0 !important;
+    padding: 0 !important;
+}
+
+#article-wrapper .callout-related .notion-text-children .notion-text {
+    margin: 0 !important;
+    padding: 0.65rem 0 !important;
+    border-top: 1px solid #e6e4df;
+    border-bottom: 1px solid #e6e4df;
+}
+
+#article-wrapper .callout-related a.notion-link {
+    border-bottom: 0 !important;
+    text-decoration: none !important;
+}
+
+#article-wrapper .callout-related .notion-text-children a.notion-link::after {
+    content: " →";
+    color: #77706c;
+}
+
+/* --- iPAS 筆記地圖：手機自動換行，不用左右滑 --- */
+#article-wrapper .notion-callout.callout-map {
+    border: 0 !important;
+    border-radius: 6px !important;
+    background: #f1f0ee !important;
+    box-shadow: none !important;
+}
+
+/* --- 更新日誌：收成一行，點開左日期右內容 --- */
+#article-wrapper .notion-callout.callout-log {
+    display: block !important;
+    width: 100% !important;
+    margin: 1.6rem 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-top: 1px solid #dcd9d4 !important;
+    border-bottom: 1px solid #dcd9d4 !important;
+    border-radius: 0 !important;
+    background: none !important;
+    box-shadow: none !important;
+}
+
+#article-wrapper .callout-log summary {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    box-sizing: border-box;
+    min-height: 44px;
+    padding: 0.75rem 0;
+    cursor: pointer;
+    list-style: none;
+}
+
+#article-wrapper .callout-log summary::-webkit-details-marker {
+    display: none;
+}
+
+#article-wrapper .callout-log summary::after {
+    content: "＋";
+    margin-left: auto;
+    font-size: 0.95rem;
+    color: #6b6b6b;
+}
+
+#article-wrapper .callout-log details[open] > summary::after {
+    content: "－";
+}
+
+#article-wrapper .callout-log-title {
+    font: 600 0.92rem/1.5 var(--font-serif);
+    color: #3a3a3a;
+}
+
+#article-wrapper .callout-log-latest {
+    font-size: 0.84rem;
+    color: #6b6b6b;
+}
+
+#article-wrapper .callout-log-row {
+    display: grid;
+    grid-template-columns: 6.2rem minmax(0, 1fr);
+    align-items: baseline;
+    padding: 0.45rem 0;
+}
+
+#article-wrapper .callout-log-row:last-child {
+    padding-bottom: 1rem;
+}
+
+#article-wrapper .callout-log-date {
+    font-size: 0.86rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.75;
+    color: #6b6b6b;
+}
+
+#article-wrapper .callout-log-body ul {
+    margin: 0 !important;
+    padding: 0 !important;
+    list-style: none !important;
+}
+
+#article-wrapper .callout-log-body li,
+#article-wrapper .callout-log-body .notion-text {
+    margin: 0 0 0.15rem !important;
+    padding: 0 !important;
+    font-size: 0.92rem !important;
+    line-height: 1.7 !important;
+    color: #3a3a3a !important;
+}
+
+#article-wrapper .callout-log-body li::before {
+    display: none !important;
+}
+
+@media (max-width: 640px) {
+    #article-wrapper .notion-callout.tldr-callout {
+        padding: 1.35rem 1.1rem 1.3rem !important;
+    }
+
+    #article-wrapper .notion-callout.callout-qa {
+        padding: 1rem 1rem 1.1rem 3.2rem !important;
+    }
+
+    #article-wrapper .callout-qa .notion-callout-text > :nth-child(-n + 2)::before {
+        left: -2.2rem;
+    }
+
+    #article-wrapper .callout-log-row {
+        grid-template-columns: 5.6rem minmax(0, 1fr);
+    }
+
+    #article-wrapper .callout-map .notion-table-scroll {
+        overflow: visible !important;
+    }
+
+    #article-wrapper .notion-callout.callout-map .notion-simple-table {
+        table-layout: fixed !important;
+        width: 100% !important;
+        min-width: 0 !important;
+    }
+
+    #article-wrapper .callout-map .notion-simple-table td {
+        width: auto !important;
+        min-width: 0 !important;
+        max-width: none !important;
+        padding: 0.6rem !important;
+        white-space: normal !important;
+        overflow-wrap: anywhere;
+    }
+
+    #article-wrapper .callout-map .notion-simple-table td:first-child {
+        width: 3.9rem !important;
+    }
+
+    #article-wrapper .callout-map .notion-simple-table td * {
+        white-space: normal !important;
     }
 }
 
