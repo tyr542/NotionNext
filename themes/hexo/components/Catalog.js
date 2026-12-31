@@ -2,7 +2,6 @@ import { useGlobal } from '@/lib/global'
 import throttle from 'lodash.throttle'
 import { uuidToId } from 'notion-utils'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import Progress from './Progress'
 
 /**
  * 目录导航组件
@@ -82,9 +81,6 @@ const Catalog = ({ toc }) => {
           {locale.COMMON.TABLE_OF_CONTENTS}
         </div>
         <div className='section-heading-divider' />
-      </div>
-      <div className='w-full py-3'>
-        <Progress />
       </div>
       <div
         className='overflow-y-auto max-h-36 lg:max-h-96 overscroll-none scroll-hidden'
