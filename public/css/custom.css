@@ -22,13 +22,6 @@
     --rule: #e2dfda;           /* 細分隔線 */
 }
 
-.dark {
-    --link-ink: #9dbfe0;
-    --link-line: rgba(157, 191, 224, 0.45);
-    --marker: rgba(255, 255, 255, 0.2);
-    --rule: rgba(255, 255, 255, 0.14);
-}
-
 /* 手機標題用系統內建字體，不下載 Noto Serif TC（約 1.3 MB）；斷點要跟 _document.js 的 media 一致 */
 @media (max-width: 767.98px) {
     #theme-hexo {
@@ -1023,8 +1016,10 @@ html body .section-heading .section-heading-label {
     background: linear-gradient(transparent 58%, var(--marker) 58%, var(--marker) 92%, transparent 92%) !important;
 }
 
-html.dark body .latest-updates-heading .latest-updates-heading-label,
-html.dark body .section-heading .section-heading-label {
+/* 深色時只有側欄卡片是深底，文章區一律是紙底 */
+html.dark body #sideRight .latest-updates-heading .latest-updates-heading-label,
+html.dark body #sideRight .section-heading .section-heading-label {
+    --marker: rgba(255, 255, 255, 0.2);
     color: #e5e7eb !important;
 }
 
@@ -1637,24 +1632,9 @@ aside .shadow-md > div:first-child svg,
     }
 
     /* 提示框裡底色不一樣，不做淡影，免得露出一塊紙色 */
-    .notion-callout .notion-table-scroll,
-    .dark .notion-table-scroll {
+    .notion-callout .notion-table-scroll {
         background: none !important;
     }
-}
-
-.dark .notion-simple-table {
-    border-top-color: rgba(255, 255, 255, 0.55) !important;
-    border-bottom-color: rgba(255, 255, 255, 0.3) !important;
-}
-
-.dark .notion-simple-table tr:first-child td {
-    color: #e5e7eb !important;
-    border-bottom-color: rgba(255, 255, 255, 0.3) !important;
-}
-
-.dark .notion-simple-table tr:not(:first-child):hover td {
-    background-color: rgba(255, 255, 255, 0.06) !important;
 }
 
 /* ==========================================================================
@@ -2123,35 +2103,6 @@ html.dark .notion-inline-code {
         border-left: 0;
         border-top: 1px solid var(--rule);
     }
-}
-
-.dark .reward-card {
-    background: #26272b;
-    box-shadow: none;
-}
-
-.dark .reward-card-title,
-.dark .reward-card-name {
-    color: #e5e7eb;
-}
-
-.dark #article-wrapper .reward-card-desc {
-    color: #b3b7bf;
-}
-
-.dark .reward-card-btn {
-    border-color: #d6d8dc;
-    color: #e5e7eb;
-}
-
-.dark .reward-card-btn:hover {
-    background: rgba(255, 255, 255, 0.1);
-}
-
-.dark .reward-card-btn.is-primary,
-.dark .reward-card-btn.is-primary:hover {
-    background: #e5e7eb;
-    color: #26272b;
 }
 
 #article-wrapper > div.pt-8 {
