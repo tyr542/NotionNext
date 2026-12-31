@@ -18,8 +18,10 @@
     --color-accent: #8c7b75;   /* 強調色：溫暖的灰褐色 */
     --link-ink: #2f5d8c;       /* 內文連結：藍墨水 */
     --link-line: rgba(47, 93, 140, 0.38);
-    --marker: #f5ebc4;         /* 螢光筆：小標、表格滑過、結尾卡標題共用 */
+    --marker: #f5ebc4;         /* 螢光筆：連結滑過用 */
     --rule: #e2dfda;           /* 細分隔線 */
+    --accent-ink: #7d6c66;     /* 灰褐色加深一階，白字放上去、或直接當文字都看得清楚 */
+    --accent-wash: #e9e1dd;    /* 灰褐色的淡底，小標那一筆用 */
 }
 
 /* 手機標題用系統內建字體，不下載 Noto Serif TC（約 1.3 MB）；斷點要跟 _document.js 的 media 一致 */
@@ -995,7 +997,7 @@ html body .archive-year-group .section-heading .section-heading-label {
     overflow-wrap: break-word !important;
 }
 
-/* --- 區塊小標（最新更新、目錄、相關文章、公告、分類、標籤共用）：墨色宋體畫一筆螢光筆 --- */
+/* --- 區塊小標（最新更新、目錄、相關文章、公告、分類、標籤共用）：灰褐宋體畫一筆同色淡底 --- */
 .latest-updates-heading,
 .section-heading {
     display: block !important;
@@ -1012,14 +1014,14 @@ html body .section-heading .section-heading-label {
     font-weight: 700 !important;
     line-height: 1.6 !important;
     letter-spacing: 0.06em;
-    color: var(--text-ink) !important;
-    background: linear-gradient(transparent 58%, var(--marker) 58%, var(--marker) 92%, transparent 92%) !important;
+    color: var(--accent-ink) !important;
+    background: linear-gradient(transparent 58%, var(--accent-wash) 58%, var(--accent-wash) 92%, transparent 92%) !important;
 }
 
 /* 深色時只有側欄卡片是深底，文章區一律是紙底 */
 html.dark body #sideRight .latest-updates-heading .latest-updates-heading-label,
 html.dark body #sideRight .section-heading .section-heading-label {
-    --marker: rgba(255, 255, 255, 0.2);
+    --accent-wash: rgba(255, 255, 255, 0.2);
     color: #e5e7eb !important;
 }
 
@@ -1542,9 +1544,10 @@ aside .shadow-md > div:first-child svg,
 /* ==========================================================================
    12.5 表格樣式（取消滿版 + 重新設計）
    ========================================================================== */
-/* 只留橫線：上下兩條框住整張表，列跟列之間一條細線 */
+/* 標題列淡灰底，列跟列之間一條細線；欄寬照內容分，內容少的表格就窄一點、放中間 */
 .notion-simple-table {
     display: table !important;
+    table-layout: auto !important;
     width: auto !important;
     max-width: 100% !important;
     white-space: normal !important;
@@ -1552,8 +1555,16 @@ aside .shadow-md > div:first-child svg,
     border-spacing: 0 !important;
     margin: 1.5rem 0 !important;
     border: 0 !important;
-    border-top: 2px solid #4a4a4a !important;
     border-bottom: 1px solid #a9a5a0 !important;
+}
+
+/* styles/notion.css 把每一列都變成獨立的等寬表格，欄寬會跟內容無關，這裡還原成一般表格 */
+.notion-simple-table > tbody {
+    display: table-row-group !important;
+}
+
+.notion-simple-table .notion-simple-table-row {
+    display: table-row !important;
 }
 
 .notion-table-scroll {
@@ -1565,18 +1576,19 @@ aside .shadow-md > div:first-child svg,
 }
 
 .notion-table-scroll .notion-simple-table {
-    margin: 0 !important;
+    margin: 0 auto !important;
     width: auto !important;
-    min-width: 100% !important;
-    max-width: none !important;
+    max-width: 100% !important;
 }
 
 .notion-simple-table td {
-    padding: 0.8rem 1rem !important;
+    width: auto !important;    /* 蓋掉 Notion 每欄預設的 120px */
+    min-width: 6.4em;
+    padding: 0.55rem 1rem !important;
     border: 0 !important;
     border-bottom: 1px solid var(--rule) !important;
     font-size: 1rem !important;
-    line-height: 1.7 !important;
+    line-height: 1.6 !important;
     vertical-align: top !important;
     background-color: transparent !important;
 }
@@ -1586,14 +1598,27 @@ aside .shadow-md > div:first-child svg,
 }
 
 .notion-simple-table tr:first-child td {
-    padding: 0.7rem 1rem !important;
+    padding: 0.5rem 1rem !important;
     border-bottom: 1px solid #a9a5a0 !important;
     font-weight: 700 !important;
     color: var(--text-ink) !important;
+    background-color: #efede9 !important;
 }
 
 .notion-simple-table td:first-child {
     font-weight: 600 !important;
+    text-wrap: balance;    /* 折行時兩行差不多長，不會只掉一個字下去 */
+}
+
+.notion-simple-table:not(:has(td:nth-child(4))) td:first-child,
+.notion-simple-table td:last-child {
+    min-width: 8.2em;
+}
+
+/* 文章地圖：第一欄只放章節代號，窄一點 */
+#article-wrapper .callout-map .notion-simple-table td:first-child {
+    width: 5.5rem !important;
+    min-width: 0;
 }
 
 .notion-simple-table tr:not(:first-child):hover td {
@@ -1602,20 +1627,28 @@ aside .shadow-md > div:first-child svg,
 
 /* 手機：三欄以內縮進螢幕，不用左右滑；四欄以上保留滑動，邊緣一道淡影提示旁邊還有 */
 @media (max-width: 640px) {
-    .notion-simple-table td,
-    .notion-simple-table tr:first-child td {
-        padding: 0.7rem 0.5rem !important;
-        font-size: 0.94rem !important;
+    .notion-table-scroll .notion-simple-table {
+        min-width: 100% !important;
+        max-width: none !important;
     }
 
-    .notion-simple-table td:first-child,
-    .notion-simple-table tr:first-child td:first-child {
-        padding-left: 0.1rem !important;
+    .notion-table-scroll .notion-simple-table:has(td:nth-child(4)) {
+        min-width: 30rem !important;
+    }
+
+    .notion-table-scroll .notion-simple-table:has(td:nth-child(5)) {
+        min-width: 37rem !important;
+    }
+
+    .notion-simple-table td,
+    .notion-simple-table tr:first-child td {
+        padding: 0.6rem 0.5rem !important;
+        font-size: 0.94rem !important;
+        line-height: 1.7 !important;
     }
 
     .notion-simple-table:not(:has(td:nth-child(4))) td {
-        width: auto !important;
-        min-width: 3.6em !important;
+        min-width: 4.2em !important;
         max-width: none !important;
         white-space: pre-wrap !important;
         overflow-wrap: anywhere;
@@ -2012,11 +2045,6 @@ html.dark .notion-inline-code {
     object-fit: cover;
 }
 
-.reward-card-title > span {
-    padding: 0 0.2em;
-    background: linear-gradient(transparent 58%, var(--marker) 58%, var(--marker) 92%, transparent 92%);
-}
-
 .reward-card-options {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -2061,27 +2089,27 @@ html.dark .notion-inline-code {
     max-width: 15rem;
     min-height: 48px;
     padding: 0.6rem 1.4rem;
-    border: 1.5px solid #3a3a3a;
+    border: 1.5px solid var(--accent-ink);
     border-radius: 999px;
     font: 600 1rem/1.4 var(--font-sans);
     letter-spacing: 0.04em;
     text-decoration: none;
-    color: #3a3a3a;
+    color: var(--accent-ink);
     transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .reward-card-btn:hover {
     opacity: 1;
-    background: #f1f0ee;
+    background: #f5f1ef;
 }
 
 .reward-card-btn.is-primary {
-    background: #3a3a3a;
+    background: var(--accent-ink);
     color: #fff;
 }
 
 .reward-card-btn.is-primary:hover {
-    background: #222;
+    background: #685853;
 }
 
 @media (max-width: 640px) {
