@@ -1943,11 +1943,9 @@ html.dark .notion-inline-code {
     grid-column: 1 / -1 !important;
 }
 
-/* 15.3 Callout 內嵌表格修復：table 在 grid cell 內寬度計算會崩，強制撐滿 */
-#article-wrapper .notion-callout .notion-callout-text .notion-simple-table {
-    display: table !important;
+/* 15.3 文章地圖的表格撐滿整個提示框；其他提示框裡的表格跟內文一樣，寬度照內容 */
+#article-wrapper .callout-map .notion-callout-text .notion-simple-table {
     width: 100% !important;
-    max-width: 100% !important;
 }
 
 #article-wrapper .notion-callout .notion-callout-text .notion-table-scroll {
