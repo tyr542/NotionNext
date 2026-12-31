@@ -2060,6 +2060,11 @@ html.dark .notion-inline-code {
     text-align: center;
 }
 
+/* 兩個邀請之間的細線：電腦直的、手機橫的 */
+.reward-card-option + .reward-card-option {
+    border-left: 1px solid #e4ddd8;
+}
+
 /* 沒設定電子報網址時只剩一格，撐滿整排 */
 .reward-card-option:only-child {
     grid-column: 1 / -1;
@@ -2117,11 +2122,17 @@ html.dark .notion-inline-code {
 
     .reward-card-options {
         grid-template-columns: 1fr;
-        gap: 2rem;
+        gap: 1.7rem;
     }
 
     .reward-card-option {
         padding: 0 0.4rem;
+    }
+
+    .reward-card-option + .reward-card-option {
+        padding-top: 1.7rem;
+        border-top: 1px solid #e4ddd8;
+        border-left: 0;
     }
 }
 
@@ -2349,7 +2360,29 @@ html.dark .notion-inline-code {
     box-decoration-break: clone;
 }
 
-/* --- 提示（淡黃底、燈泡）與注意（淡紅底、紅字小標） --- */
+/* 只拋問題、不給答案：同一張卡，蓋「想」章 */
+#article-wrapper .callout-qa.is-open .notion-callout-text > :first-child::before {
+    content: "想";
+}
+
+#article-wrapper .callout-qa.is-open .notion-callout-text > :nth-child(2)::before {
+    content: none;
+}
+
+/* 內容常縮排在標題底下，拉回來跟標題對齊，字級與螢光筆只給標題 */
+#article-wrapper .callout-qa.is-open .notion-text-children {
+    margin-left: 0 !important;
+    padding-left: 0 !important;
+    font-size: 1rem !important;
+}
+
+#article-wrapper .callout-qa.is-open .notion-callout-text > :first-child b:not(:first-child),
+#article-wrapper .callout-qa.is-open .notion-text-children b {
+    padding: 0;
+    background: none;
+}
+
+/* --- 提示（淡奶油底、燈泡）與注意（淡紅底、紅字小標） --- */
 #article-wrapper .notion-callout.callout-tip,
 #article-wrapper .notion-callout.callout-warn {
     grid-template-columns: auto minmax(0, 1fr) !important;
@@ -2364,7 +2397,9 @@ html.dark .notion-inline-code {
 }
 
 #article-wrapper .notion-callout.callout-tip {
-    background: #fbf3d8 !important;
+    grid-template-columns: 1.35rem minmax(0, 1fr) !important;
+    column-gap: 0.55rem !important;
+    background: #faf6ea !important;
 }
 
 #article-wrapper .notion-callout.callout-warn {
@@ -2394,14 +2429,26 @@ html.dark .notion-inline-code {
 #article-wrapper .callout-tip > .notion-page-icon-inline {
     grid-row: 1;
     grid-column: 1;
-    display: flex;
+    width: 1.35rem !important;
+    height: 1.35rem !important;
     margin: 0 !important;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a8792a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18h6M10 21h4M12 3a6 6 0 0 0-3.8 10.6c.8.7 1.3 1.5 1.3 2.4h5c0-.9.5-1.7 1.3-2.4A6 6 0 0 0 12 3Z'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
-#article-wrapper .notion-callout.callout-tip > .notion-callout-text,
+/* 各家裝置的 💡 長得不一樣，換成自己畫的燈泡 */
+#article-wrapper .callout-tip > .notion-page-icon-inline > * {
+    display: none !important;
+}
+
 #article-wrapper .notion-callout.callout-warn > .notion-callout-text {
     grid-row: 2;
     grid-column: 1 / -1 !important;
+}
+
+/* 內文對齊「提示」兩個字 */
+#article-wrapper .notion-callout.callout-tip > .notion-callout-text {
+    grid-row: 2;
+    grid-column: 2 !important;
 }
 
 /* --- 資料來源（站外 ↗）與延伸閱讀（站內 →）：一行一個連結 --- */

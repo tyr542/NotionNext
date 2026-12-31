@@ -21,6 +21,12 @@ describe('markCallouts 分類', () => {
   it.each([
     ['🎯', p('結論'), ['tldr-callout']],
     ['❓', p('<b>問？</b>') + p('答'), ['callout-qa']],
+    ['📌', p('<b>情境兩難：缺值的陷阱</b>') + p('內文'), ['callout-qa']],
+    [
+      '📌',
+      p('<b>情境兩難：先讀哪篇</b><div>看下方筆記地圖</div>'),
+      ['callout-qa']
+    ],
     ['💡', p('小撇步'), ['callout-tip']],
     ['⚠️', p('不要關視窗'), ['callout-warn']],
     ['🚫', p('不要重做'), ['callout-warn']],
@@ -31,12 +37,25 @@ describe('markCallouts 分類', () => {
     ['', '<h4>iPAS 筆記地圖</h4>', ['callout-map']],
     ['📝', p('更新日誌 (Changelog)') + p('2026.06.14'), ['callout-log']],
     // 用途混雜的維持一般提示框
-    ['📌', p('情境兩難：缺值的陷阱'), []],
+    ['📌', p('結果出爐：86 分'), []],
+    ['📌', p('讀到這裡，情境兩難就懂了'), []],
     ['📍', p('這門課程已經結束囉'), []],
     ['📝', p('一般筆記'), []],
     ['', p('沒有圖示'), []]
   ])('%s %s', (icon, body, expected) => {
     expect(kindOf(mount(callout(icon, body)).all[0])).toEqual(expected)
+  })
+
+  it.each([
+    ['📌', p('<b>情境兩難：缺值的陷阱</b>'), true],
+    ['📌', p('<b>腦力激盪：為什麼唱反調？</b>'), true],
+    ['📌', p('<b>轉場思考：</b>該派誰？'), true],
+    ['❓', p('想一想：你會怎麼選？'), true],
+    ['❓', p('<b>問？</b>') + p('答'), false],
+    ['💡', p('小撇步'), false]
+  ])('只拋問題的卡蓋「想」章：%s %s', (icon, body, open) => {
+    const el = mount(callout(icon, body)).all[0]
+    expect(el.classList.contains('is-open')).toBe(open)
   })
 
   it('核心結論一篇只標第一個', () => {
