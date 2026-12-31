@@ -99,6 +99,21 @@ describe('markCallouts 內容處理', () => {
     expect(kindOf(all[0])).toEqual([])
   })
 
+  it('標題那一段還有別的內容時維持原樣，不丟字', () => {
+    const { all } = mount(
+      callout('📝', p('更新日誌<br>2026.06.14 同段內容') + p('下一段'))
+    )
+    expect(all[0].querySelector('details')).toBeNull()
+    expect(all[0].textContent).toContain('同段內容')
+  })
+
+  it('更新日誌裡的圖片會留著', () => {
+    const { all } = mount(
+      callout('📝', p('更新日誌') + p('2026.06.14') + '<figure><img></figure>')
+    )
+    expect(all[0].querySelector('.callout-log-body img')).not.toBeNull()
+  })
+
   it('網站名稱跟標題重複時標記起來', () => {
     const link = (site, title) =>
       p(
