@@ -1,4 +1,5 @@
 import { isBrowser } from '@/lib/utils';
+import markCallouts from '@/lib/utils/markCallouts';
 import { useRouter } from 'next/router';
 import { useEffect } from 'react';
 
@@ -107,48 +108,8 @@ const useAdjustStyle = () => {
     });
   };
 
-  const markSpecialCallouts = () => {
-    const wrapper = document.getElementById('article-wrapper');
-    if (!wrapper) return false;
-    const rules = [
-      { emoji: '🎯', className: 'tldr-callout' },
-      { emoji: '📝', className: 'changelog-callout' }
-    ];
-    const callouts = wrapper.querySelectorAll('.notion-callout');
-    if (callouts.length === 0) return false;
-    for (const { emoji, className } of rules) {
-      for (const callout of callouts) {
-        const iconEl = Array.from(callout.children).find(
-          child => !child.classList.contains('notion-callout-text')
-        );
-        if (iconEl && iconEl.textContent.trim().includes(emoji)) {
-          callout.classList.add(className);
-          if (className === 'changelog-callout') {
-            wrapChangelogInDetails(callout);
-          }
-          break;
-        }
-      }
-    }
-    return true;
-  };
-
-  const wrapChangelogInDetails = (callout) => {
-    if (callout.querySelector('details')) return;
-    const textContainer = callout.querySelector('.notion-callout-text');
-    if (!textContainer) return;
-
-    const nodes = Array.from(textContainer.childNodes);
-    if (nodes.length < 2) return;
-
-    const details = document.createElement('details');
-    const summary = document.createElement('summary');
-
-    summary.appendChild(nodes[0]);
-    details.appendChild(summary);
-    for (let i = 1; i < nodes.length; i++) details.appendChild(nodes[i]);
-    textContainer.appendChild(details);
-  };
+  const markSpecialCallouts = () =>
+    markCallouts(document.getElementById('article-wrapper'));
 
   useEffect(() => {
     if (!isBrowser) return;
