@@ -176,4 +176,22 @@ describe('home page index', () => {
     expect(result.props.latestPosts[0]).not.toHaveProperty('content')
     expect(result.props.latestPosts[0]).not.toHaveProperty('toc')
   })
+
+  it('does not write the placeholder post into the sitemap or RSS during a build', async () => {
+    const { generateRss } = require('@/lib/utils/rss')
+    const { generateSitemapXml } = require('@/lib/utils/sitemap.xml')
+    generateRss.mockClear()
+    generateSitemapXml.mockClear()
+    fetchGlobalAllData.mockResolvedValue({
+      allPages: [{ id: 1, type: 'Post', status: 'Published', slug: 'oops' }],
+      latestPosts: [],
+      NOTION_CONFIG: {},
+      notionDataUnavailable: true
+    })
+
+    await getStaticProps({ locale: 'zh-TW', revalidateReason: 'build' })
+
+    expect(generateRss).not.toHaveBeenCalled()
+    expect(generateSitemapXml).not.toHaveBeenCalled()
+  })
 })
