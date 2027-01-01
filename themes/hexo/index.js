@@ -2,6 +2,7 @@ import replaceSearchResult from '@/components/Mark'
 import { siteConfig } from '@/lib/config'
 import { useGlobal } from '@/lib/global'
 import { isBrowser } from '@/lib/utils'
+import { pageSuffix } from '@/lib/utils/listPageSeo'
 import { Transition } from '@headlessui/react'
 import dynamic from 'next/dynamic'
 import SmartLink from '@/components/SmartLink'
@@ -178,8 +179,16 @@ const LayoutIndex = props => {
  * @returns
  */
 const LayoutPostList = props => {
+  const { tag, category, page, siteInfo } = props
   return (
     <div className='pt-8'>
+      {/* 首頁畫面上沒有大標，主標題只給搜尋引擎與報讀軟體 */}
+      {!tag && !category && (
+        <h1 className='sr-only'>
+          {siteInfo?.title || siteConfig('TITLE')}
+          {pageSuffix(page)}
+        </h1>
+      )}
       <SlotBar {...props} />
       {siteConfig('POST_LIST_STYLE') === 'page' ? (
         <BlogPostListPage {...props} />
@@ -197,6 +206,7 @@ const LayoutPostList = props => {
  */
 const LayoutSearch = props => {
   const { keyword } = props
+  const { locale } = useGlobal()
   const router = useRouter()
   const currentSearch = keyword || router?.query?.s
 
@@ -215,6 +225,7 @@ const LayoutSearch = props => {
 
   return (
     <div className='pt-8'>
+      <h1 className='sr-only'>{locale.NAV.SEARCH}</h1>
       <SearchNav {...props} />
       {currentSearch && (
         <div id='posts-wrapper' className='mt-2'>
@@ -241,10 +252,10 @@ const LayoutArchive = props => {
     <div className='pt-8 mb-8'>
       <Card className='w-full'>
         <div className='section-heading mb-2'>
-          <div className='section-heading-label'>
+          <h1 className='section-heading-label'>
             <i className='section-heading-icon mr-2 fas fa-archive' />
             {locale.NAV.ARCHIVE || '文章封存'}
-          </div>
+          </h1>
           <div className='section-heading-divider' />
         </div>
         <div className='md:px-8 px-1 pb-12'>
@@ -386,10 +397,10 @@ const LayoutCategoryIndex = props => {
     <div className='mt-8'>
       <Card className='w-full'>
         <div className='section-heading mb-4'>
-          <div className='section-heading-label'>
+          <h1 className='section-heading-label'>
             <i className='section-heading-icon mr-2 fas fa-th' />
             {locale.COMMON.CATEGORY}
-          </div>
+          </h1>
           <div className='section-heading-divider' />
         </div>
         <div className='space-y-3 px-1'>
@@ -427,7 +438,7 @@ const LayoutCategoryIndex = props => {
                       </SmartLink>
                     ))}
                     <SmartLink
-                      href={`/category/${category.name}`}
+                      href={`/category/${encodeURIComponent(category.name)}`}
                       className='category-card-viewall'>
                       查看全部 →
                     </SmartLink>
@@ -461,10 +472,10 @@ const LayoutTagIndex = props => {
     <div className='mt-8'>
       <Card className='w-full'>
         <div className='section-heading mb-4'>
-          <div className='section-heading-label'>
+          <h1 className='section-heading-label'>
             <i className='section-heading-icon mr-2 fas fa-tag' />
             {locale.COMMON.TAGS}
-          </div>
+          </h1>
           <div className='section-heading-divider' />
         </div>
         <div className='tag-pill-grid'>

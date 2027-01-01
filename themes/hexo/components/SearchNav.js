@@ -34,7 +34,7 @@ export default function SearchNav(props) {
                 {categoryOptions?.map(category => (
                     <SmartLink
                         key={category.name}
-                        href={`/category/${category.name}`}
+                        href={`/category/${encodeURIComponent(category.name)}`}
                         className='category-card'>
                         <div className='category-card-icon'>
                             <i className='fas fa-folder' />

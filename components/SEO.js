@@ -2,6 +2,14 @@ import { siteConfig } from '@/lib/config'
 import { extractFAQSchema } from '@/lib/db/notion/extractFAQSchema'
 import { useGlobal } from '@/lib/global'
 import { loadExternalResource } from '@/lib/utils'
+import {
+  describeOptions,
+  describePosts,
+  isNoindexPage,
+  listSlug,
+  pageSuffix,
+  toAbsoluteUrl
+} from '@/lib/utils/listPageSeo'
 import Head from 'next/head'
 import { useRouter } from 'next/router'
 import { useEffect, useMemo } from 'react'
@@ -48,9 +56,12 @@ const SEO = props => {
     keywords = post?.tags?.join(',')
   }
   if (meta) {
-    url = `${url}/${meta.slug}`
-    image = meta.image || `${LINK}/bg_image.jpg`
+    url = `${url}/${meta.slug ?? ''}`
+    image = toAbsoluteUrl(meta.image, LINK) || `${LINK}/bg_image.jpg`
   }
+  // 404、登入流程沒有自己的網址，不宣告標準網址（之前會變成 /undefined）
+  const hasCanonical = typeof meta?.slug === 'string'
+  const noindex = isNoindexPage(router.route, props)
   const TITLE = siteConfig('TITLE')
   const title = meta?.title || TITLE
   const description = meta?.description || `${siteInfo?.description}`
@@ -112,14 +123,21 @@ const SEO = props => {
   return (
     <Head>
       <link rel='icon' href={favicon} />
-      <link rel='canonical' href={url} />
+      {hasCanonical && <link rel='canonical' href={url} />}
       <title>{title}</title>
       <meta name='theme-color' content={BACKGROUND_DARK} />
       <meta
         name='viewport'
         content='width=device-width, initial-scale=1.0, maximum-scale=5.0, minimum-scale=1.0'
       />
-      <meta name='robots' content='follow, index, max-snippet:-1, max-image-preview:large, max-video-preview:-1' />
+      <meta
+        name='robots'
+        content={
+          noindex
+            ? 'noindex, follow'
+            : 'follow, index, max-snippet:-1, max-image-preview:large, max-video-preview:-1'
+        }
+      />
       <meta charSet='UTF-8' />
       <meta name='format-detection' content='telephone=no' />
       <meta name='mobile-web-app-capable' content='yes' />
@@ -338,7 +356,8 @@ const toIsoTime = value => {
  * @param {*} router
  */
 const getSEOMeta = (props, router, locale) => {
-  const { post, siteInfo, tag, category, page } = props
+  const { post, posts, postCount, siteInfo, tag, category, page } = props
+  const siteDescription = `${siteInfo?.description}`
   const keyword = router?.query?.s
 
   const TITLE = siteConfig('TITLE')
@@ -354,42 +373,46 @@ const getSEOMeta = (props, router, locale) => {
     case '/archive':
       return {
         title: `${locale.NAV.ARCHIVE} | ${siteInfo?.title}`,
-        description: `${siteInfo?.description}`,
+        description:
+          describePosts('照時間排列的文章列表，', posts, postCount) ||
+          siteDescription,
         image: `${siteInfo?.pageCover}`,
         slug: 'archive',
         type: 'website'
       }
     case '/page/[page]':
       return {
-        title: `${page} | Page | ${siteInfo?.title}`,
-        description: `${siteInfo?.description}`,
+        title: `所有文章${pageSuffix(page)} | ${siteInfo?.title}`,
+        description:
+          describePosts(`文章列表第 ${page} 頁，`, posts, postCount) ||
+          siteDescription,
         image: `${siteInfo?.pageCover}`,
-        slug: 'page/' + page,
+        slug: listSlug('', '', page),
         type: 'website'
       }
     case '/category/[category]':
-      return {
-        title: `${category} | ${locale.COMMON.CATEGORY} | ${siteInfo?.title}`,
-        description: `${siteInfo?.description}`,
-        slug: 'category/' + category,
-        image: `${siteInfo?.pageCover}`,
-        type: 'website'
-      }
     case '/category/[category]/page/[page]':
       return {
-        title: `${category} | ${locale.COMMON.CATEGORY} | ${siteInfo?.title}`,
-        description: `${siteInfo?.description}`,
-        slug: 'category/' + category,
+        title: `${category}${pageSuffix(page)} | ${locale.COMMON.CATEGORY} | ${siteInfo?.title}`,
+        description:
+          describePosts(
+            `分類「${category}」${pageSuffix(page)}`,
+            posts,
+            postCount
+          ) || siteDescription,
+        slug: listSlug('category', category, page),
         image: `${siteInfo?.pageCover}`,
         type: 'website'
       }
     case '/tag/[tag]':
     case '/tag/[tag]/page/[page]':
       return {
-        title: `${tag} | ${locale.COMMON.TAGS} | ${siteInfo?.title}`,
-        description: `${siteInfo?.description}`,
+        title: `${tag}${pageSuffix(page)} | ${locale.COMMON.TAGS} | ${siteInfo?.title}`,
+        description:
+          describePosts(`標籤「${tag}」${pageSuffix(page)}`, posts, postCount) ||
+          siteDescription,
         image: `${siteInfo?.pageCover}`,
-        slug: 'tag/' + tag,
+        slug: listSlug('tag', tag, page),
         type: 'website'
       }
     case '/search':
@@ -417,7 +440,8 @@ const getSEOMeta = (props, router, locale) => {
     case '/tag':
       return {
         title: `${locale.COMMON.TAGS} | ${siteInfo?.title}`,
-        description: `${siteInfo?.description}`,
+        description:
+          describeOptions('用標籤找文章', props.tagOptions) || siteDescription,
         image: `${siteInfo?.pageCover}`,
         slug: 'tag',
         type: 'website'
@@ -425,7 +449,9 @@ const getSEOMeta = (props, router, locale) => {
     case '/category':
       return {
         title: `${locale.COMMON.CATEGORY} | ${siteInfo?.title}`,
-        description: `${siteInfo?.description}`,
+        description:
+          describeOptions('用分類找文章', props.categoryOptions) ||
+          siteDescription,
         image: `${siteInfo?.pageCover}`,
         slug: 'category',
         type: 'website'

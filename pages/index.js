@@ -106,11 +106,15 @@ export async function getStaticProps(req) {
   // 正式站的 sitemap、RSS、robots 靠每天自動重建一次更新（.github/workflows/daily-rebuild.yml）
   if (!isCloudflareWorkers()) {
     generateRobotsTxt(props)
-    // 生成Feed订阅
-    // 要等寫完：建置結束前 RSS 檔得落地，才會被打包成靜態檔（2026-11-25 Codex 審查建議）
-    await generateRss(createRssProps(props))
-    // 生成
-    generateSitemapXml(props)
+    // 建置時剛好取不到 Notion，就不寫這兩個檔，改由 /api/rss 與 pages/sitemap.xml.js 即時產生，
+    // 不然假文章會被寫進去，留到隔天重建
+    if (!props.notionDataUnavailable) {
+      // 生成Feed订阅
+      // 要等寫完：建置結束前 RSS 檔得落地，才會被打包成靜態檔（2026-11-25 Codex 審查建議）
+      await generateRss(createRssProps(props))
+      // 生成
+      generateSitemapXml(props)
+    }
     if (siteConfig('UUID_REDIRECT', false, props?.NOTION_CONFIG)) {
       // 生成重定向 JSON
       generateRedirectJson(props)

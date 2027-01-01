@@ -123,6 +123,23 @@ describe('resolvePostProps', () => {
     jest.clearAllMocks()
   })
 
+  it('treats an unreadable database as unavailable instead of an empty site', async () => {
+    const { fetchGlobalAllData } = await import('@/lib/db/SiteDataApi')
+
+    // 清單查不到
+    mockPageIds = []
+    expect((await fetchGlobalAllData({ from: 't' })).notionDataUnavailable).toBe(true)
+
+    // 清單有、內容抓不到
+    mockPageIds = ['gone-1']
+    expect((await fetchGlobalAllData({ from: 't' })).notionDataUnavailable).toBe(true)
+
+    mockPageIds = ['published-1']
+    expect(
+      (await fetchGlobalAllData({ from: 't' })).notionDataUnavailable
+    ).toBeUndefined()
+  })
+
   it('resolves invisible posts by slug without re-exposing them in public lists', async () => {
     const { resolvePostProps } = await import('@/lib/db/SiteDataApi')
 

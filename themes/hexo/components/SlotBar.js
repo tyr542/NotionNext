@@ -8,10 +8,10 @@ export default function SlotBar(props) {
       <div className='px-2 mb-4'>
         <SmartLink href={`/tag/${encodeURIComponent(tag)}`} className='slot-bar-link'>
           <div className='section-heading'>
-            <div className='section-heading-label'>
+            <h1 className='section-heading-label'>
               <i className='section-heading-icon mr-2 fas fa-tag' />
               {tag}
-            </div>
+            </h1>
             <div className='section-heading-divider' />
           </div>
         </SmartLink>
@@ -20,12 +20,12 @@ export default function SlotBar(props) {
   } else if (category) {
     return (
       <div className='px-2 mb-4'>
-        <SmartLink href={`/category/${category}`} className='slot-bar-link'>
+        <SmartLink href={`/category/${encodeURIComponent(category)}`} className='slot-bar-link'>
           <div className='section-heading'>
-            <div className='section-heading-label'>
+            <h1 className='section-heading-label'>
               <i className='section-heading-icon mr-2 fas fa-folder-open' />
               {category}
-            </div>
+            </h1>
             <div className='section-heading-divider' />
           </div>
         </SmartLink>

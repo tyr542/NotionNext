@@ -1,5 +1,9 @@
 import BLOG from '@/blog.config'
-import { assertNotionDataAvailable } from '@/lib/utils/postStaticProps'
+import {
+  assertNotionDataAvailable,
+  isInCategory,
+  toListStaticResult
+} from '@/lib/utils/postStaticProps'
 import { siteConfig } from '@/lib/config'
 import { fetchGlobalAllData } from '@/lib/db/SiteDataApi'
 import {
@@ -31,9 +35,7 @@ export async function getStaticProps({ params: { category }, locale, revalidateR
     )
   )
   // 处理过滤
-  props.posts = props.posts.filter(
-    post => post && post.category && post.category.includes(category)
-  )
+  props.posts = props.posts.filter(post => isInCategory(post, category))
   // 处理文章页数
   props.postCount = props.posts.length
   // 处理分页
@@ -51,16 +53,7 @@ export async function getStaticProps({ params: { category }, locale, revalidateR
   props = { ...props, category }
   sanitizeNonArticlePageProps(props)
 
-  return {
-    props,
-    revalidate: process.env.EXPORT
-      ? undefined
-      : siteConfig(
-          'NEXT_REVALIDATE_SECOND',
-          BLOG.NEXT_REVALIDATE_SECOND,
-          props.NOTION_CONFIG
-        )
-  }
+  return toListStaticResult(props)
 }
 
 export async function getStaticPaths() {

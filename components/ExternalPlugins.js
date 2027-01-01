@@ -133,10 +133,8 @@ const ExternalPlugin = props => {
   const UMAMI_HOST = siteConfig('UMAMI_HOST', null, NOTION_CONFIG)
   const UMAMI_ID = siteConfig('UMAMI_ID', null, NOTION_CONFIG)
 
-  // 版面樣式第一次 render 就載。官方版把 custom.css 也延到閒置，但這裡的 custom.css 是整站版面，延後會先看到沒套樣式的畫面
+  // custom.css 是整站版面，改在 pages/_document.js 直接寫進 HTML
   if (isBrowser) {
-    loadExternalResource('/css/custom.css', 'css')
-
     // 导入外部自定义样式
     if (CUSTOM_EXTERNAL_CSS && CUSTOM_EXTERNAL_CSS.length > 0) {
       for (const url of CUSTOM_EXTERNAL_CSS) {

@@ -29,7 +29,7 @@ export const BlogPostCardInfo = ({
             {post?.category && (
               <>
                 <SmartLink 
-                  href={`/category/${post.category}`} 
+                  href={`/category/${encodeURIComponent(post.category)}`} 
                   className='accent-hover uppercase transition-colors'
                 >
                   {post.category}

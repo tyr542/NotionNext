@@ -74,7 +74,7 @@ const PostHero = ({ post, siteInfo }) => {
           {/* 分類 */}
           {post?.category && (
           <>
-            <SmartLink href={`/category/${post.category}`} className='text-[#8c7b75] hover:underline transition-colors'>
+            <SmartLink href={`/category/${encodeURIComponent(post.category)}`} className='text-[#8c7b75] hover:underline transition-colors'>
                 {post.category}
             </SmartLink>
             <span className='text-gray-300'>/</span>

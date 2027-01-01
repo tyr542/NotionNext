@@ -21,32 +21,40 @@ const PaginationNumber = ({ page, totalPage }) => {
 
   return (
     <div className='mt-10 mb-5 flex justify-center items-end font-medium text-indigo-400 duration-500 py-3 space-x-2'>
-      {/* 上一页 */}
-      <SmartLink
-        href={{
-          pathname:
-            currentPage === 2
-              ? `${pagePrefix}/`
-              : `${pagePrefix}/page/${currentPage - 1}`,
-          query: router.query.s ? { s: router.query.s } : {}
-        }}
-        rel='prev'
-        className={`${currentPage === 1 ? 'invisible' : 'block'} pb-0.5 hover:bg-indigo-400 hover:text-white w-6 text-center cursor-pointer duration-200 hover:font-bold`}>
-        <i className='fas fa-angle-left' />
-      </SmartLink>
+      {/* 上一页。第一頁與最後一頁只留空位，不輸出連結，不然爬蟲會跟去第 0 頁 */}
+      {currentPage > 1 ? (
+        <SmartLink
+          href={{
+            pathname:
+              currentPage === 2
+                ? `${pagePrefix}/`
+                : `${pagePrefix}/page/${currentPage - 1}`,
+            query: router.query.s ? { s: router.query.s } : {}
+          }}
+          rel='prev'
+          className='block pb-0.5 hover:bg-indigo-400 hover:text-white w-6 text-center cursor-pointer duration-200 hover:font-bold'>
+          <i className='fas fa-angle-left' />
+        </SmartLink>
+      ) : (
+        <span className='invisible w-6' aria-hidden='true' />
+      )}
 
       {pages}
 
       {/* 下一页 */}
-      <SmartLink
-        href={{
-          pathname: `${pagePrefix}/page/${currentPage + 1}`,
-          query: router.query.s ? { s: router.query.s } : {}
-        }}
-        rel='next'
-        className={`${+showNext ? 'block' : 'invisible'} pb-0.5 hover:bg-indigo-400 hover:text-white w-6 text-center cursor-pointer duration-200 hover:font-bold`}>
-        <i className='fas fa-angle-right' />
-      </SmartLink>
+      {showNext ? (
+        <SmartLink
+          href={{
+            pathname: `${pagePrefix}/page/${currentPage + 1}`,
+            query: router.query.s ? { s: router.query.s } : {}
+          }}
+          rel='next'
+          className='block pb-0.5 hover:bg-indigo-400 hover:text-white w-6 text-center cursor-pointer duration-200 hover:font-bold'>
+          <i className='fas fa-angle-right' />
+        </SmartLink>
+      ) : (
+        <span className='invisible w-6' aria-hidden='true' />
+      )}
     </div>
   )
 }
