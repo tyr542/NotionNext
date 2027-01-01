@@ -356,8 +356,8 @@ const Layout404 = () => {
       <img
         className='lost-page-image'
         src='/images/gyoza-lost.webp'
-        width='820'
-        height='585'
+        width='960'
+        height='746'
         alt='拿著地圖、站在路標旁邊迷路的煎餃'
       />
       <h1 className='lost-page-title'>煎餃迷路了</h1>
