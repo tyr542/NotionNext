@@ -44,6 +44,8 @@ describe('listPageSeo', () => {
     ['/tag/[tag]', { postCount: 1 }, true],
     ['/tag/[tag]', { postCount: 2 }, false],
     ['/tag/[tag]', {}, false],
+    // Notion 取不到資料時篇數是 0，不能因此叫搜尋引擎別收錄
+    ['/tag/[tag]', { postCount: 0 }, false],
     ['/tag', { postCount: 1 }, false],
     ['/category/[category]', { postCount: 1 }, false],
     ['/', { postCount: 1 }, false],

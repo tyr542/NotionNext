@@ -24,7 +24,7 @@ const richPost = {
   title: 'Runtime stability',
   summary: 'Runtime summary',
   tags: ['ops'],
-  category: ['infra'],
+  category: 'infra',
   slug: 'runtime-stability',
   publishDate: 100,
   blockMap: { block: { heavy: { value: { type: 'text' } } } },
@@ -37,7 +37,7 @@ function expectListItemToBeLightweight(item) {
     title: 'Runtime stability',
     summary: 'Runtime summary',
     tags: ['ops'],
-    category: ['infra'],
+    category: 'infra',
     slug: 'runtime-stability'
   })
   expect(item).not.toHaveProperty('blockMap')
@@ -114,6 +114,38 @@ describe('non-article list page props', () => {
     expectListItemToBeLightweight(result.props.posts[0])
     expectNoticeToBeLightweight(result.props)
   })
+
+  const listRoutes = [
+    ['@/pages/tag/[tag]/index', { tag: 'ops' }],
+    ['@/pages/tag/[tag]/page/[page]', { tag: 'ops', page: '1' }],
+    ['@/pages/category/[category]/index', { category: 'infra' }],
+    ['@/pages/category/[category]/page/[page]', { category: 'infra', page: '1' }],
+    ['@/pages/page/[page]', { page: '1' }]
+  ]
+
+  it.each(listRoutes)('returns the posts for %s %j', async (path, params) => {
+    const { getStaticProps } = await import(path)
+    const result = await getStaticProps({ params, locale: 'en' })
+
+    expect(result.notFound).toBeUndefined()
+    expect(result.props.posts).toHaveLength(1)
+  })
+
+  it.each(listRoutes)(
+    'keeps the previous page for %s %j when Notion is unavailable',
+    async (path, params) => {
+      fetchGlobalAllData.mockResolvedValue({
+        NOTION_CONFIG: {},
+        allPages: [],
+        notionDataUnavailable: true
+      })
+      const { getStaticProps } = await import(path)
+
+      await expect(
+        getStaticProps({ params, locale: 'en', revalidateReason: 'stale' })
+      ).rejects.toThrow('Notion data unavailable')
+    }
+  )
 
   it.each([
     ['@/pages/tag/[tag]/index', { tag: 'gone' }],
