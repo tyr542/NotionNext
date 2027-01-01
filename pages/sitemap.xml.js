@@ -81,12 +81,6 @@ function generateLocalesSitemap(link, allPages, locale) {
       priority: '0.7'
     },
     {
-      loc: `${link}${locale}/search`,
-      lastmod: listLastmod,
-      changefreq: 'daily',
-      priority: '0.7'
-    },
-    {
       loc: `${link}${locale}/tag`,
       lastmod: listLastmod,
       changefreq: 'daily',

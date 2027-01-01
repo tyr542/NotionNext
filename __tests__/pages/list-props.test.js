@@ -115,6 +115,24 @@ describe('non-article list page props', () => {
     expectNoticeToBeLightweight(result.props)
   })
 
+  it.each([
+    ['@/pages/tag/[tag]/index', { tag: 'gone' }],
+    ['@/pages/tag/[tag]/page/[page]', { tag: 'ops', page: '0' }],
+    ['@/pages/tag/[tag]/page/[page]', { tag: 'ops', page: '2' }],
+    ['@/pages/category/[category]/index', { category: 'inf' }],
+    ['@/pages/category/[category]/page/[page]', { category: 'infra', page: '0' }],
+    ['@/pages/category/[category]/page/[page]', { category: 'inf', page: '1' }],
+    ['@/pages/page/[page]', { page: '0' }],
+    ['@/pages/page/[page]', { page: '9' }]
+  ])('returns a real 404 for the empty list %s %j', async (path, params) => {
+    const { getStaticProps } = await import(path)
+
+    await expect(getStaticProps({ params, locale: 'en' })).resolves.toEqual({
+      notFound: true,
+      revalidate: 60
+    })
+  })
+
   it('does not expose allPages on 404 props', async () => {
     const { getStaticProps } = await import('@/pages/404')
 

@@ -206,6 +206,7 @@ const LayoutPostList = props => {
  */
 const LayoutSearch = props => {
   const { keyword } = props
+  const { locale } = useGlobal()
   const router = useRouter()
   const currentSearch = keyword || router?.query?.s
 
@@ -224,6 +225,7 @@ const LayoutSearch = props => {
 
   return (
     <div className='pt-8'>
+      <h1 className='sr-only'>{locale.NAV.SEARCH}</h1>
       <SearchNav {...props} />
       {currentSearch && (
         <div id='posts-wrapper' className='mt-2'>
