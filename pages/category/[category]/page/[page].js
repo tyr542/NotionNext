@@ -1,5 +1,9 @@
 import BLOG from '@/blog.config'
-import { assertNotionDataAvailable } from '@/lib/utils/postStaticProps'
+import {
+  assertNotionDataAvailable,
+  isInCategory,
+  toListStaticResult
+} from '@/lib/utils/postStaticProps'
 import { siteConfig } from '@/lib/config'
 import { fetchGlobalAllData } from '@/lib/db/SiteDataApi'
 import {
@@ -30,7 +34,7 @@ export async function getStaticProps({ params: { category, page }, revalidateRea
     sanitizeListItemsForProps(
       props.allPages
         ?.filter(page => page.type === 'Post' && page.status === 'Published')
-        .filter(post => post && post.category && post.category.includes(category))
+        .filter(post => isInCategory(post, category))
     )
   )
   // 处理文章页数
@@ -48,16 +52,7 @@ export async function getStaticProps({ params: { category, page }, revalidateRea
   props = { ...props, category, page }
   sanitizeNonArticlePageProps(props)
 
-  return {
-    props,
-    revalidate: process.env.EXPORT
-      ? undefined
-      : siteConfig(
-          'NEXT_REVALIDATE_SECOND',
-          BLOG.NEXT_REVALIDATE_SECOND,
-          props.NOTION_CONFIG
-        )
-  }
+  return toListStaticResult(props, page)
 }
 
 export async function getStaticPaths() {
@@ -71,9 +66,7 @@ export async function getStaticPaths() {
     // 过滤状态类型
     const categoryPosts = allPages
       ?.filter(page => page.type === 'Post' && page.status === 'Published')
-      .filter(
-        post => post && post.category && post.category.includes(category.name)
-      )
+      .filter(post => isInCategory(post, category.name))
     // 处理文章页数
     const postCount = categoryPosts.length
     const totalPages = Math.ceil(

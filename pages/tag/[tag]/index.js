@@ -1,5 +1,8 @@
 import BLOG from '@/blog.config'
-import { assertNotionDataAvailable } from '@/lib/utils/postStaticProps'
+import {
+  assertNotionDataAvailable,
+  toListStaticResult
+} from '@/lib/utils/postStaticProps'
 import { siteConfig } from '@/lib/config'
 import { fetchGlobalAllData } from '@/lib/db/SiteDataApi'
 import {
@@ -49,16 +52,7 @@ export async function getStaticProps({ params: { tag }, locale, revalidateReason
   props.tag = tag
   delete props.allPages
   sanitizeNonArticlePageProps(props)
-  return {
-    props,
-    revalidate: process.env.EXPORT
-      ? undefined
-      : siteConfig(
-          'NEXT_REVALIDATE_SECOND',
-          BLOG.NEXT_REVALIDATE_SECOND,
-          props.NOTION_CONFIG
-        )
-  }
+  return toListStaticResult(props)
 }
 
 /**

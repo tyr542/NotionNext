@@ -3,6 +3,7 @@ import BLOG from '@/blog.config'
 import { siteConfig } from '@/lib/config'
 import { fetchGlobalAllData } from '@/lib/db/SiteDataApi'
 import { isPublishedPublicContent } from '@/lib/db/notion/publicContent'
+import { latestLastmod, postLastmod } from '@/lib/utils/sitemapLastmod'
 import { extractLangId, extractLangPrefix } from '@/lib/utils/pageId'
 import { getServerSideSitemap } from 'next-sitemap'
 
@@ -51,41 +52,43 @@ function generateLocalesSitemap(link, allPages, locale) {
   if (locale && locale.length > 0 && locale.indexOf('/') !== 0) {
     locale = '/' + locale
   }
-  const dateNow = new Date().toISOString().split('T')[0]
+  const listLastmod = latestLastmod(
+    allPages?.filter(isPublishedPublicContent)
+  )
   const defaultFields = [
     {
       loc: `${link}${locale}`,
-      lastmod: dateNow,
+      lastmod: listLastmod,
       changefreq: 'daily',
       priority: '0.7'
     },
     {
       loc: `${link}${locale}/archive`,
-      lastmod: dateNow,
+      lastmod: listLastmod,
       changefreq: 'daily',
       priority: '0.7'
     },
     {
       loc: `${link}${locale}/category`,
-      lastmod: dateNow,
+      lastmod: listLastmod,
       changefreq: 'daily',
       priority: '0.7'
     },
     {
       loc: `${link}${locale}/rss/feed.xml`,
-      lastmod: dateNow,
+      lastmod: listLastmod,
       changefreq: 'daily',
       priority: '0.7'
     },
     {
       loc: `${link}${locale}/search`,
-      lastmod: dateNow,
+      lastmod: listLastmod,
       changefreq: 'daily',
       priority: '0.7'
     },
     {
       loc: `${link}${locale}/tag`,
-      lastmod: dateNow,
+      lastmod: listLastmod,
       changefreq: 'daily',
       priority: '0.7'
     }
@@ -99,7 +102,7 @@ function generateLocalesSitemap(link, allPages, locale) {
           : post.slug
         return {
           loc: `${link}${locale}/${slugWithoutLeadingSlash}`,
-          lastmod: new Date(post?.publishDay).toISOString().split('T')[0],
+          lastmod: postLastmod(post),
           changefreq: 'daily',
           priority: '0.7'
         }

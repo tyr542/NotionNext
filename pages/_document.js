@@ -81,11 +81,16 @@ class MyDocument extends Document {
             </>
           )}
 
+          <link rel='preload' as='style' href='/css/custom.css' />
+
           {/* 预先设置深色模式，避免闪烁 */}
           <script dangerouslySetInnerHTML={{ __html: darkModeScript }} />
         </Head>
 
         <body>
+          {/* 整站版面樣式。放 body 開頭：排在 head 所有樣式後面才蓋得過去，又趕在內容畫出來之前。
+              之前由程式事後載入，文章標題會先小後大，把下面內容往下推 */}
+          <link rel='stylesheet' href='/css/custom.css' />
           <Main />
           <NextScript />
         </body>
